@@ -6,27 +6,27 @@
         <h1 class="text-lg sm:text-2xl md:text-3xl font-extrabold text-blue-900 tracking-tight">
           Bancadas Laboratoriais e Diagnósticas (SAP)
         </h1>
-        <p class="text-sm text-slate-600 mt-1">
-          Macroscopia (RF013–RF018) • Processamento Técnico (RF019–RF032) • Microscopia, Laudo Prévio & Revisão (RF033–RF039)
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Macroscopia com Máscaras & Fragmentos • Processamento (HE + Coloração Especial) • Microscopia, Quebra-Cabeça IHQ & Liberação Staff
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Simulador RBAC (RF002) -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Simulador RBAC (RF002 + Reunião 2 págs. 9-11: Residente faz Macro e Micro, mas só Patologista Staff libera) -->
         <div class="bg-slate-100 px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-2">
           <span class="text-xs font-bold uppercase text-slate-500">Perfil Logado:</span>
           <select v-model="perfilAtivo" class="bg-transparent text-xs font-bold text-blue-900 focus:outline-none cursor-pointer">
-            <option value="Macroscopista">Macroscopista</option>
-            <option value="Técnico de Laboratório">Técnico de Laboratório</option>
-            <option value="Residente">Residente (Laudo Prévio)</option>
-            <option value="Médico Patologista">Médico Patologista (Revisão / Liberação)</option>
+            <option value="Macroscopista">Macroscopista (Técnico)</option>
+            <option value="Técnico de Laboratório">Técnico de Laboratório (Histotécnico)</option>
+            <option value="Residente">Residente (Macro Complexa & Laudo Prévio)</option>
+            <option value="Médico Patologista">Médico Patologista — Staff (Revisão & Liberação)</option>
           </select>
         </div>
 
         <input
           v-model="operadorLogado"
           type="text"
-          placeholder="Operador (ex: dr.carlos)"
+          placeholder="Operador (ex: daniel.mina)"
           class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white w-40 font-semibold"
         />
       </div>
@@ -38,55 +38,70 @@
         @click="abaSetor = 'MACRO'"
         :class="abaSetor === 'MACRO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔪 1.3 Macroscopia (Frascos → Cassetes 1:N)
+        🔪 1.3 Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
       </button>
       <button
         @click="abaSetor = 'PROC'"
         :class="abaSetor === 'PROC' ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🧪 1.4 Processamento Técnico (Cassetes → Blocos → Corte → Lâminas)
+        🧪 1.4 Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
       </button>
       <button
         @click="abaSetor = 'MICRO'"
         :class="abaSetor === 'MICRO' ? 'bg-purple-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔬 1.5 Microscopia (Laudo Prévio, Revisão, IHQ & Liberação)
+        🔬 1.5 Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
       </button>
     </div>
 
-    <!-- Barra Universal de Bipagem QR Code / Código de Barras + Seleção da Fila Ativa -->
-    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Barra Universal de Bipagem QR Code + Filtro por Profissional Atribuído (3 Técnicos + 6 Residentes) -->
+    <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 lg:grid-cols-4 gap-4">
       <div class="lg:col-span-2">
         <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-          Bipar QR Code do Subproduto (Frasco, Cassete, Bloco ou Lâmina) ou Digitar Código SAP / Solicitação:
+          Bipar QR Code do Subproduto (Frasco, Cassete, Bloco ou Lâmina) ou Digitar Código SAP:
         </label>
         <div class="flex gap-2">
           <input
             v-model="codigoBipado"
             @keyup.enter="identificarSubproduto"
             type="text"
-            placeholder="Bipe aqui com o leitor HID (ex: HP-2026-001, HP-2026-001-F1, CAS-..., LAM-...) ou clique em um exame ao lado"
+            placeholder="Bipe aqui com o leitor HID (ex: HP-2026-001, CAS-..., LAM-...)"
             class="flex-1 border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
           />
           <button
             @click="identificarSubproduto"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2 rounded-lg text-xs shadow transition">
-            📡 Identificar na Bancada
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
+            📡 Identificar
           </button>
         </div>
       </div>
 
       <div>
         <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-          Exames Recebidos no SISPATO ({{ filaRecebidos.length }}):
+          Filtrar Fila por Profissional (3 Téc. / 6 Res.):
+        </label>
+        <select
+          v-model="filtroProfissional"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-semibold"
+        >
+          <option value="">Todos os 9 Profissionais (Mostrar Tudo)</option>
+          <option v-for="prof in catalogos.equipe_macroscopia" :key="prof.login" :value="prof.login">
+            {{ prof.nome }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+          Selecionar Exame da Fila ({{ filaFiltradaPorProfissional.length }}):
         </label>
         <select
           @change="(e: any) => selecionarExameDaFila(e.target.value)"
           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-semibold"
         >
-          <option value="">-- Selecionar exame recebido para abrir na bancada --</option>
-          <option v-for="ex in filaRecebidos" :key="ex.codigo_sap" :value="ex.codigo_sap">
-            {{ ex.codigo_sap }} (#{{ ex.codigo_solicitacao }}) — {{ ex.nome_paciente }} [{{ ex.etapa_atual }}]
+          <option value="">-- Selecionar exame recebido --</option>
+          <option v-for="ex in filaFiltradaPorProfissional" :key="ex.codigo_sap" :value="ex.codigo_sap">
+            {{ ex.codigo_sap }} (#{{ ex.codigo_solicitacao }}) — {{ ex.nome_paciente }} [{{ ex.atribuido_para || 'S/ Atrib.' }}]
           </option>
         </select>
       </div>
@@ -112,7 +127,7 @@
     <!-- PAINEL DE TRABALHO DO EXAME IDENTIFICADO                                -->
     <!-- ======================================================================= -->
     <div v-if="exameAtivo" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Coluna Esquerda (1/3): Resumo Clínico + Árvore Hierárquica em Tempo Real -->
+      <!-- Coluna Esquerda (1/3): Resumo Clínico, Retirada Autenticada + Árvore Hierárquica -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <div class="border-b pb-3">
           <div class="flex justify-between items-center">
@@ -123,6 +138,28 @@
           </div>
           <p class="font-bold text-slate-800 mt-1">{{ exameAtivo.nome_paciente }} (Pront: {{ exameAtivo.prontuario_paciente || 'SUS' }})</p>
           <p class="text-slate-500">Solicitação AGHU: #{{ exameAtivo.codigo_solicitacao }} • {{ exameAtivo.tipo_exame }}</p>
+        </div>
+
+        <!-- Bloco de Retirada Autenticada na Recepção e Atribuição na Macroscopia (Reunião 2 págs. 19-20 e 23-24) -->
+        <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <strong class="text-indigo-950">🔐 Retirada da Recepção & Atribuição:</strong>
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-bold"
+              :class="exameAtivo.retirado_recepcao ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'"
+            >
+              {{ exameAtivo.retirado_recepcao ? `Retirado por ${exameAtivo.retirado_por}` : 'Não Retirado da Recepção' }}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-700">
+            <strong>Responsável Atribuído (Macro):</strong> {{ exameAtivo.atribuido_para || 'Aguardando divisão (3 Téc. / 6 Res.)' }}
+          </p>
+          <button
+            @click="modalRetiradaAberto = true"
+            class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-1.5 rounded-lg text-[11px] transition"
+          >
+            🔑 Confirmar Retirada (Login + Senha) / Atribuir Caso
+          </button>
         </div>
 
         <div>
@@ -140,14 +177,17 @@
           <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
             <div v-for="f in exameAtivo.arvore_subprodutos" :key="f.qr_code" class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
               <div class="flex justify-between items-center font-bold text-slate-900">
-                <span>🧪 F#{{ f.numero_amostra }}: {{ f.descricao_material }}</span>
+                <span>🧪 Amostra #{{ f.numero_amostra }}: {{ f.descricao_material }}</span>
                 <button @click="etiquetaModal = { titulo: `Frasco #${f.numero_amostra}`, qr: f.qr_code, zpl: f.zpl }" class="text-[10px] bg-slate-800 text-white px-2 py-0.5 rounded">
                   ZPL
                 </button>
               </div>
               <div v-for="c in f.cassetes" :key="c.qr_code" class="mt-1.5 pl-3 border-l-2 border-blue-400 space-y-1">
                 <div class="flex justify-between items-center text-indigo-900 font-semibold">
-                  <span>🗂️ {{ c.codigo_cassete }} ({{ c.status_cassete }})</span>
+                  <span>
+                    🗂️ Cassete {{ c.sigla_cassete }} ({{ c.quantidade_fragmentos || '1' }} frag.)
+                    <strong v-if="c.coloracao_especial" class="text-purple-700"> [+ {{ c.coloracao_especial.split(' ')[0] }}]</strong>
+                  </span>
                   <button @click="etiquetaModal = { titulo: c.codigo_cassete, qr: c.qr_code, zpl: c.zpl }" class="text-[10px] bg-indigo-700 text-white px-2 py-0.5 rounded">
                     ZPL
                   </button>
@@ -172,52 +212,121 @@
       <!-- Coluna Direita (2/3): Operações da Bancada Selecionada -->
       <div class="lg:col-span-2 space-y-6">
         <!-- =============================================================== -->
-        <!-- BANCADA 1.3: MACROSCOPIA (RF013 a RF018)                        -->
+        <!-- BANCADA 1.3: MACROSCOPIA (RF013 a RF018 + Reunião 2 págs. 25-35) -->
         <!-- =============================================================== -->
         <div v-if="abaSetor === 'MACRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
-          <div class="border-b pb-3 flex justify-between items-center">
+          <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-blue-900">1.3 Bancada de Macroscopia (RF013 a RF018)</h2>
-              <p class="text-slate-500">Registro exclusivo da descrição macroscópica, geração de N cassetes (1:N) com etiquetas QR Code e envio para Processamento</p>
+              <h2 class="text-base font-extrabold text-blue-900">1.3 Bancada de Macroscopia (Técnicos: Biópsias Simples | Residentes: Peças Oncológicas)</h2>
+              <p class="text-slate-500">
+                Máscaras padronizadas, letras sequenciais automáticas entre amostras (A, B → C) ou subdivisões (B1, B2), fragmentos (1–10 ou Vários) e coloração especial
+              </p>
             </div>
           </div>
 
           <div class="space-y-4">
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">1. Selecionar Frasco Identificado na Macroscopia (RF013):</label>
-              <select v-model="formMacro.frasco_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
-                <option v-for="f in exameAtivo.arvore_subprodutos" :key="f.id" :value="f.id">
-                  Frasco #{{ f.numero_amostra }} — {{ f.descricao_material }} (QR: {{ f.qr_code }})
-                </option>
-              </select>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">1. Selecionar Amostra / Frasco Físico (RF013):</label>
+                <select v-model="formMacro.frasco_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
+                  <option v-for="f in exameAtivo.arvore_subprodutos" :key="f.id" :value="f.id">
+                    Amostra #{{ f.numero_amostra }} — {{ f.descricao_material }} ({{ f.cassetes?.length || 0 }} cassete[s])
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">2. Selecionar Máscara Padronizada de Laudo Macroscópico (Reunião 2 pág. 29):</label>
+                <div class="flex gap-1.5">
+                  <select
+                    v-model="formMacro.mascara_selecionada"
+                    @change="aplicarMascaraMacroscopia"
+                    class="flex-1 border border-blue-300 rounded-lg px-3 py-2 bg-blue-50/50 font-semibold text-blue-950"
+                  >
+                    <option value="">-- Escolher máscara / carimbo padrão --</option>
+                    <option v-for="m in catalogos.mascaras_macroscopia" :key="m.id" :value="m.id">
+                      {{ m.titulo }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    @click="modalNovaMascara = true"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-2 rounded-lg"
+                    title="Cadastrar nova máscara de macroscopia">
+                    + Máscara
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div>
-              <label class="font-bold text-slate-700 block mb-1">2. Descrição Macroscópica da Peça (Mantida exclusivamente no SISPATO — RF014):</label>
+              <label class="font-bold text-slate-700 block mb-1">
+                3. Descrição Macroscópica Concentrada (Ajuste apenas as medidas na máscara — nas demais amostras registra-se "Idem à amostra 1"):
+              </label>
               <textarea
                 v-model="formMacro.descricao_macroscopica"
-                rows="4"
-                placeholder="Descreva dimensões, peso, coloração, consistência, margens cirúrgicas e clivagem dos fragmentos..."
+                rows="3"
+                placeholder="Selecione uma máscara acima ou digite a descrição macroscópica..."
                 class="w-full border border-slate-300 rounded-lg p-3"
               ></textarea>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">3. Quantidade de Cassetes Gerados (Relação 1:N — RF015):</label>
-                <input v-model.number="formMacro.quantidade_cassetes" type="number" min="1" max="26" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <!-- Configuração dos Cassetes Gerados para a Amostra -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <h3 class="font-bold text-slate-800">4. Especificação dos Cassetes da Amostra (Reunião 2 págs. 27–35)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Nº de Cassetes desta Amostra:</label>
+                  <input v-model.number="formMacro.quantidade_cassetes" type="number" min="1" max="26" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+                </div>
+
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Qtd. de Fragmentos por Cassete (1–10 ou Vários):</label>
+                  <select v-model="formMacro.quantidade_fragmentos" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
+                    <option v-for="op in catalogos.opcoes_fragmentos" :key="op" :value="op">
+                      {{ op }} fragmento(s)
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Sigla Custom (Vazio = Sequencial A, B, C...):</label>
+                  <input
+                    v-model="formMacro.sigla_custom"
+                    type="text"
+                    placeholder="Ex: B (gera B1, B2...) ou vazio"
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono"
+                  />
+                </div>
               </div>
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">Identificação Topográfica dos Fragmentos:</label>
-                <input v-model="formMacro.descricao_fragmentos" type="text" placeholder="Ex: Margem proximal, lesão central, base direita..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Descrição / Topografia do Cassete (Ex: Base direita, Cordão espermático...):</label>
+                  <input
+                    v-model="formMacro.descricao_fragmentos"
+                    type="text"
+                    placeholder="Ex: Base direita / Margem proximal / Tumor e epidídimo..."
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label class="font-bold text-purple-900 block mb-1">Coloração Especial no Processamento (Padrão = Somente HE):</label>
+                  <select v-model="formMacro.coloracao_especial" class="w-full border border-purple-300 rounded-lg px-3 py-2 bg-purple-50/40 font-semibold text-purple-950">
+                    <option v-for="col in catalogos.coloracoes_especiais" :key="col" :value="col">
+                      {{ col }}
+                    </option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-3 pt-2">
+            <div class="flex flex-wrap gap-3 pt-1">
               <button
                 @click="salvarMacroscopiaGerarCassetes"
                 class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
-                🗂️ 1. Salvar Macroscopia e Gerar Cassetes + Etiquetas QR (RF014–RF016)
+                🗂️ 1. Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR (RF014–RF016)
               </button>
 
               <button
@@ -231,92 +340,112 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- BANCADA 1.4: PROCESSAMENTO TÉCNICO (RF019 a RF032)              -->
+        <!-- BANCADA 1.4: PROCESSAMENTO TÉCNICO (Reunião 2 págs. 30-35)      -->
         <!-- =============================================================== -->
         <div v-if="abaSetor === 'PROC'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
           <div class="border-b pb-3">
-            <h2 class="text-base font-extrabold text-indigo-900">1.4 Bancada de Processamento Técnico (RF019 a RF032)</h2>
+            <h2 class="text-base font-extrabold text-indigo-900">1.4 Bancada de Processamento Técnico (Visão Direta de Cassetes e Colorações)</h2>
             <p class="text-slate-500">
-              Processamento de tecidos, inclusão em blocos de parafina (1:N), microtomia/corte, geração de lâminas (1:N), coloração/montagem, envio para Microscopia e arquivamento de blocos
+              O técnico visualiza diretamente os cassetes gerados na Macroscopia. Regra padrão: <strong>1 Cassete = 1 Bloco = 1 Lâmina HE</strong> (+ 1 Lâmina Extra automática quando há Coloração Especial como Giemsa/GIM ou Perls/PEROS)
             </p>
+          </div>
+
+          <!-- Quadro Direto de Cassetes do Caso (O técnico não precisa abrir o texto do laudo da macroscopia — Reunião 2 pág. 31) -->
+          <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-200 space-y-2">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-indigo-950">
+                🗂️ Relação de Cassetes Recebidos da Macroscopia (Total: {{ todosCassetesDoExame.length }} cassete[s]):
+              </h3>
+              <button
+                @click="executarProcessamento('PROCESSAR_CASSETES_PADRAO_1_CLIQUE')"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-lg shadow transition"
+              >
+                ⚡ Processar Todos (1 Cassete → Bloco → Lâmina HE + Col. Especial)
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse bg-white rounded-lg overflow-hidden border border-indigo-200">
+                <thead>
+                  <tr class="bg-indigo-100 text-indigo-950 text-[11px] uppercase">
+                    <th class="p-2">Cassete</th>
+                    <th class="p-2">Qtd. Fragmentos</th>
+                    <th class="p-2">Topografia / Identificação</th>
+                    <th class="p-2">Lâminas a Produzir (Coloração)</th>
+                    <th class="p-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr v-for="c in todosCassetesDoExame" :key="c.id">
+                    <td class="p-2 font-mono font-extrabold text-indigo-900">{{ c.codigo_cassete }}</td>
+                    <td class="p-2 font-bold">{{ c.quantidade_fragmentos || '1' }} frag.</td>
+                    <td class="p-2 text-slate-700">{{ c.descricao_fragmentos }}</td>
+                    <td class="p-2">
+                      <span class="px-2 py-0.5 bg-blue-100 text-blue-900 font-bold rounded">1x HE (Padrão)</span>
+                      <span v-if="c.coloracao_especial" class="ml-1 px-2 py-0.5 bg-purple-100 text-purple-900 font-bold rounded">
+                        + 1x {{ c.coloracao_especial.split('—')[0] }}
+                      </span>
+                    </td>
+                    <td class="p-2 font-semibold text-emerald-800">{{ c.status_cassete }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Alerta de Pedidos de IHQ / Complementos vindos da Microscopia (RF032) -->
           <div v-if="exameAtivo.complementos && exameAtivo.complementos.length" class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg space-y-1.5">
-            <p class="font-bold text-amber-900">🔔 Pedidos de Imuno-histoquímica / Complementos Originados na Microscopia (RF032):</p>
+            <p class="font-bold text-amber-900">🔔 Pedidos de Imuno-histoquímica / Novos Cortes Originados na Microscopia (RF032):</p>
             <div v-for="comp in exameAtivo.complementos" :key="comp.id" class="text-amber-950 border-t border-amber-200 pt-1">
               <strong>{{ comp.tipo_pedido }}</strong> (Marcadores: {{ comp.marcadores || 'N/A' }}) — {{ comp.justificativa }}
               • Status: <span class="font-bold">{{ comp.status_pedido }}</span>
             </div>
           </div>
 
-          <!-- Passo 1 e 2: Processamento de Tecidos e Inclusão em Blocos -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">Etapa A: Processamento de Tecidos (RF019, RF020)</h3>
-              <p class="text-slate-500">Identifica os {{ exameAtivo.quantidade_cassetes }} cassete(s) e registra início do histotécnico.</p>
-              <button
-                @click="executarProcessamento('INICIAR_PROCESSAMENTO')"
-                class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 rounded-lg transition">
-                1. Confirmar Cassetes e Iniciar Processamento
-              </button>
-            </div>
-
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">Etapa B: Inclusão em Parafina (RF021, RF022)</h3>
-              <div class="flex items-center gap-2">
-                <label class="font-semibold">Blocos por cassete (1:N):</label>
-                <input v-model.number="formProc.quantidade_blocos" type="number" min="1" max="10" class="border rounded px-2 py-1 w-20 bg-white" />
-              </div>
-              <button
-                @click="executarProcessamento('GERAR_BLOCOS')"
-                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg transition">
-                🧊 2. Registrar Inclusão e Gerar Blocos de Parafina
-              </button>
-            </div>
-          </div>
-
-          <!-- Passo 3: Corte (Microtomia) e Geração de Lâminas -->
+          <!-- Controles Granulares por Etapa (caso o técnico queira registrar individualmente ou inserir lâmina extra) -->
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-            <h3 class="font-bold text-slate-800">Etapa C: Microtomia / Corte e Geração de Lâminas Vinculadas ao Bloco (RF023, RF024, RF027)</h3>
+            <h3 class="font-bold text-slate-800">Adicionar Nova Lâmina / Coloração Extra Manualmente ou Executar Etapa Individual:</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="font-semibold block mb-1">Nº de Lâminas por Bloco (1:N):</label>
+                <label class="font-semibold block mb-1">Nº de Lâminas por Bloco:</label>
                 <input v-model.number="formProc.quantidade_laminas" type="number" min="1" max="20" class="w-full border rounded px-3 py-1.5 bg-white" />
               </div>
               <div>
-                <label class="font-semibold block mb-1">Coloração / Técnica:</label>
+                <label class="font-semibold block mb-1">Coloração (Lista Padronizada do Laboratório):</label>
                 <select v-model="formProc.tipo_coloracao" class="w-full border rounded px-3 py-1.5 bg-white">
-                  <option value="H&E (Hematoxilina-Eosina)">H&E (Hematoxilina-Eosina)</option>
-                  <option value="Papanicolaou (Citologia)">Papanicolaou (Citologia)</option>
-                  <option value="PAS / Ziehl-Neelsen / Giemsa">Coloração Especial (PAS / Ziehl / Giemsa)</option>
+                  <option value="H&E (Hematoxilina-Eosina)">H&E (Hematoxilina-Eosina — Padrão)</option>
+                  <option v-for="col in catalogos.coloracoes_especiais.slice(1)" :key="col" :value="col">
+                    {{ col }}
+                  </option>
                   <option value="Imuno-histoquímica (IHQ)">Imuno-histoquímica (IHQ)</option>
                 </select>
               </div>
               <div>
-                <label class="font-semibold block mb-1">Marcador IHQ (Opcional):</label>
-                <input v-model="formProc.marcador_ihq" type="text" placeholder="Ex: Ki-67, RE, RP, HER2..." class="w-full border rounded px-3 py-1.5 bg-white" />
+                <label class="font-semibold block mb-1">Anticorpo / Marcador IHQ (Opcional):</label>
+                <input v-model="formProc.marcador_ihq" type="text" placeholder="Ex: HER2, p63, Ki-67..." class="w-full border rounded px-3 py-1.5 bg-white" />
               </div>
             </div>
-            <button
-              @click="executarProcessamento('CORTE_GERAR_LAMINAS')"
-              class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2 rounded-lg transition">
-              🔪 3. Registrar Corte e Gerar Lâminas + Etiquetas QR Code
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button @click="executarProcessamento('INICIAR_PROCESSAMENTO')" class="bg-indigo-700 text-white font-bold px-3 py-2 rounded-lg">
+                1. Iniciar Tecidos
+              </button>
+              <button @click="executarProcessamento('GERAR_BLOCOS')" class="bg-amber-600 text-white font-bold px-3 py-2 rounded-lg">
+                2. Gerar Blocos
+              </button>
+              <button @click="executarProcessamento('CORTE_GERAR_LAMINAS')" class="bg-blue-700 text-white font-bold px-3 py-2 rounded-lg">
+                3. Registrar Corte & Lâminas
+              </button>
+              <button @click="executarProcessamento('COLORACAO_E_LIBERACAO')" class="bg-purple-700 text-white font-bold px-3 py-2 rounded-lg">
+                4. Coloração & Liberação Técnica
+              </button>
+            </div>
           </div>
 
-          <!-- Passo 4, 5 e 6: Coloração, Envio para Microscopia e Arquivamento de Blocos -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button
-              @click="executarProcessamento('COLORACAO_E_LIBERACAO')"
-              class="bg-purple-700 hover:bg-purple-800 text-white font-bold p-3 rounded-xl transition">
-              🎨 4. Registrar Coloração, Montagem e Liberação Técnica (RF025, RF026)
-            </button>
-
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <button
               @click="executarProcessamento('ENVIAR_MICROSCOPIA')"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl transition">
-              🔬 5. Confirmar Identidade das Lâminas e Enviar à Microscopia (RF028, RF030)
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition">
+              🔬 5. Confirmar Identidade das Lâminas e Enviar para Microscopia (RF028, RF030)
             </button>
 
             <button
@@ -328,14 +457,14 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- BANCADA 1.5: MICROSCOPIA E LAUDOS (RF033 a RF039 + RNF009)      -->
+        <!-- BANCADA 1.5: MICROSCOPIA, PAINEL IHQ E LAUDOS (Reunião 2 pág.35)-->
         <!-- =============================================================== -->
         <div v-if="abaSetor === 'MICRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
           <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-purple-900">1.5 Microscopia, Laudo Prévio, Revisão e Liberação (RF033 a RF039)</h2>
+              <h2 class="text-base font-extrabold text-purple-900">1.5 Microscopia, Quebra-Cabeça de Anticorpos (IHQ) e Liberação Staff</h2>
               <p class="text-slate-500">
-                Laudo prévio do residente mantido no sistema; laudo definitivo pertence ao AGHU (RNF004, RNF012)
+                O Residente digita/edita o laudo prévio; a liberação final só é permitida ao <strong>Médico Patologista (Staff)</strong>, registrando o nome de ambos
               </p>
             </div>
             <button
@@ -345,25 +474,102 @@
             </button>
           </div>
 
-          <!-- Bloco do Residente: Elaboração de Laudo Prévio (RF034) -->
+          <!-- PAINEL QUEBRA-CABEÇA DE ANTICORPOS IMUNO-HISTOQUÍMICOS (Reunião 2 págs. 35-38) -->
+          <div class="p-4 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-extrabold text-indigo-950 text-sm">
+                  🧩 Painel de Reações por Anticorpo — Imuno-histoquímica (Catálogo de Anticorpos HC-UFPE)
+                </h3>
+                <p class="text-[11px] text-indigo-800">
+                  Adicione 1 a 30 anticorpos (ex: HER2, p63, RE, RP, Ki-67) e registre o resultado de cada reação. O laudo permanece aberto se precisar pedir mais anticorpos!
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select v-model="novoAnticorpo.anticorpo" class="border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white font-bold">
+                <option value="">-- Escolher Anticorpo --</option>
+                <option v-for="ac in catalogos.anticorpos_ihq" :key="ac" :value="ac">{{ ac }}</option>
+              </select>
+              <select v-model="novoAnticorpo.resultado" class="border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+                <option value="Positivo">Positivo (+)</option>
+                <option value="Positivo Forte (3+)">Positivo Forte (3+)</option>
+                <option value="Positivo Fraco / Focal">Positivo Fraco / Focal</option>
+                <option value="Positivo em raras células (10%)">Positivo em raras células (10%)</option>
+                <option value="Negativo">Negativo (-)</option>
+                <option value="Inconclusivo / Indeterminado">Inconclusivo / Indeterminado</option>
+              </select>
+              <input
+                v-model="novoAnticorpo.observacao"
+                type="text"
+                placeholder="Detalhe (ex: expressão nuclear em 80%, escore 3+...)"
+                class="border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white"
+              />
+              <button
+                type="button"
+                @click="adicionarAnticorpoAoPainel"
+                class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3 py-1.5 rounded-lg"
+              >
+                + Adicionar Anticorpo
+              </button>
+            </div>
+
+            <!-- Lista de Anticorpos Adicionados -->
+            <div v-if="painelAnticorpos.length" class="space-y-1.5">
+              <div
+                v-for="(item, idx) in painelAnticorpos"
+                :key="idx"
+                class="flex justify-between items-center bg-white px-3 py-1.5 rounded-lg border border-indigo-200"
+              >
+                <span>
+                  <strong class="font-mono text-indigo-950">{{ item.anticorpo }}:</strong>
+                  <span
+                    class="ml-1.5 font-bold"
+                    :class="item.resultado.includes('Positivo') ? 'text-rose-700' : item.resultado.includes('Negativo') ? 'text-emerald-700' : 'text-amber-700'"
+                  >
+                    {{ item.resultado }}
+                  </span>
+                  <span v-if="item.observacao" class="text-slate-600 ml-1">({{ item.observacao }})</span>
+                </span>
+                <button @click="painelAnticorpos.splice(idx, 1)" class="text-rose-600 font-bold hover:underline">Remover</button>
+              </div>
+
+              <button
+                type="button"
+                @click="executarMicroscopia('SALVAR_PAINEL_ANTICORPOS_IHQ')"
+                class="bg-indigo-800 hover:bg-indigo-900 text-white font-bold px-4 py-2 rounded-lg mt-2"
+              >
+                💾 Salvar Reações por Anticorpo e Gerar Parágrafo Padrão da Técnica IHQ
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloco do Residente / Staff: Elaboração de Laudo Prévio (RF034) -->
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-            <h3 class="font-bold text-slate-800">1. Elaboração de Laudo Prévio pelo Residente (RF034 — Exclusivo no Sistema)</h3>
+            <div class="flex flex-wrap justify-between items-center">
+              <h3 class="font-bold text-slate-800">1. Elaboração / Edição do Laudo Prévio (Residente & Staff — RF034)</h3>
+              <span class="text-[11px] text-slate-500">
+                Residente do caso: <strong>{{ exameAtivo.residente_responsavel || 'Não registrado' }}</strong> •
+                Staff Revisor: <strong>{{ exameAtivo.patologista_revisor || 'Aguardando Staff' }}</strong>
+              </span>
+            </div>
             <div class="grid grid-cols-1 gap-3">
               <div>
-                <label class="font-semibold block mb-1">Diagnóstico / Conclusão Principal (Para indexação no Acervo — RF048):</label>
+                <label class="font-semibold block mb-1">Conclusão Diagnóstica / Perfil Preditivo-Prognóstico (RF048):</label>
                 <input
                   v-model="formMicro.diagnostico_associado"
                   type="text"
-                  placeholder="Ex: Adenocarcinoma invasivo moderadamente diferenciado..."
+                  placeholder="Ex: Adenocarcinoma invasivo / Linfoma Não-Hodgkin B / Perfil preditivo HER2 positivo..."
                   class="w-full border rounded-lg px-3 py-2 bg-white"
                 />
               </div>
               <div>
-                <label class="font-semibold block mb-1">Texto do Laudo Prévio Microscópico:</label>
+                <label class="font-semibold block mb-1">Texto do Laudo Microscópico / Imuno-histoquímico:</label>
                 <textarea
                   v-model="formMicro.laudo_previo"
-                  rows="3"
-                  placeholder="Descreva os achados histopatológicos/citopatológicos para revisão do preceptor..."
+                  rows="4"
+                  placeholder="Descreva os achados microscópicos ou utilize o Painel de Anticorpos acima para gerar o texto padrão..."
                   class="w-full border rounded-lg p-3 bg-white"
                 ></textarea>
               </div>
@@ -371,19 +577,18 @@
             <button
               @click="executarMicroscopia('SALVAR_LAUDO_PREVIO')"
               class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg transition">
-              💾 Salvar Laudo Prévio e Enviar para Revisão do Patologista
+              💾 Salvar Laudo Prévio (Mantém Aberto para Revisão do Staff)
             </button>
           </div>
 
-          <!-- Bloco do Médico Patologista: Revisão, Complementos/IHQ e Liberação (RF035 a RF039) -->
+          <!-- Bloco do Médico Patologista: Revisão, Complementos/IHQ e Liberação -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Revisão do Laudo Prévio (RF035) -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">2. Revisão pelo Médico Patologista (RF035)</h3>
+              <h3 class="font-bold text-slate-800">2. Revisão da Preceptoria / Staff (RF035)</h3>
               <input
                 v-model="formMicro.observacao_revisao"
                 type="text"
-                placeholder="Observações da preceptoria/revisão..."
+                placeholder="Observações da correção do Staff..."
                 class="w-full border rounded-lg px-3 py-1.5 bg-white"
               />
               <div class="flex flex-wrap gap-2">
@@ -395,97 +600,169 @@
                 <button
                   @click="formMicro.decisao = 'REPROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
                   class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg">
-                  👎 Reprovar / Devolver ao Residente
+                  👎 Devolver p/ Correção
                 </button>
               </div>
             </div>
 
-            <!-- Solicitação de IHQ / Complementos (RF036, RF037) -->
             <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
-              <h3 class="font-bold text-amber-950">3. Solicitar Imuno-histoquímica ou Complementos (RF036, RF037)</h3>
+              <h3 class="font-bold text-amber-950">3. Solicitar Mais Reações IHQ ou Novos Cortes (RF036, RF037)</h3>
               <select v-model="formMicro.tipo_pedido" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
-                <option value="IHQ">IHQ — Imuno-histoquímica (Gera código IHQ vinculado)</option>
-                <option value="NOVO_CORTE">Novo Corte / Desbaste de Bloco (Retorno Técnico)</option>
-                <option value="COLORACAO_ESPECIAL">Coloração Especial (PAS, Ziehl, Giemsa, Reticulina)</option>
+                <option value="IHQ">IHQ — Solicitar Imuno-histoquímica (90% pedida pelo Patologista)</option>
+                <option value="NOVO_CORTE">Novo Corte / Mais Reações no Mesmo Bloco</option>
+                <option value="COLORACAO_ESPECIAL">Coloração Especial (Giemsa, Perls, PAS, Ziehl)</option>
                 <option value="REVISAO_MACRO">Revisão de Peça na Macroscopia</option>
               </select>
               <input
                 v-model="formMicro.marcadores"
                 type="text"
-                placeholder="Marcadores / Coloração (ex: RE, RP, HER2, Ki-67, CD20, p63)..."
+                placeholder="Anticorpos / Coloração solicitada (ex: +3 anticorpos: CD20, CD3, BCL2)..."
                 class="w-full border rounded-lg px-2.5 py-1.5 bg-white"
               />
               <button
                 @click="executarMicroscopia('SOLICITAR_COMPLEMENTO')"
                 class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 rounded-lg">
-                🔄 Registrar Pedido e Reintroduzir no Processamento
+                🔄 Enviar Pedido para o Laboratório Técnico
               </button>
             </div>
           </div>
 
-          <!-- Liberação Oficial (RF038 com Confirmação Explícita RNF009), Arquivamento de Lâminas (RF039) e Cancelamento -->
-          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-300 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-bold text-emerald-950">4. Conclusão, Liberação no AGHU, SISCAN e Arquivamento Físico (RF038, RF039)</h3>
-              <p class="text-[11px] text-emerald-800">
-                Se este exame for uma Congelação (CO), a liberação gera automaticamente a pendência vinculada de Histopatológico (HP).
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button
-                @click="modalConfirmarLiberacao = true"
-                class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg shadow">
-                ✅ Marcar Exame como Liberado (RF038)
-              </button>
-              <button
-                @click="executarMicroscopia('ARQUIVAR_LAMINAS')"
-                class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">
-                🗄️ Arquivar Lâminas (RF039)
-              </button>
-              <button
-                v-if="exameAtivo.requer_siscan && !exameAtivo.siscan_lancado"
-                @click="executarMicroscopia('REGISTRAR_SISCAN')"
-                class="bg-pink-700 hover:bg-pink-800 text-white font-bold px-4 py-2 rounded-lg">
-                🎗️ Confirmar Lançamento SISCAN
-              </button>
-              <button
-                @click="modalCancelarExame = true"
-                class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3 py-2 rounded-lg">
-                🚫 Cancelar Este Exame
-              </button>
+          <!-- Liberação Oficial (Bloqueada para Residente — Reunião 2 págs. 10-11 e Liberação Independente HP / IHQ pág. 39) -->
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-300 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-emerald-950">
+                  4. Liberação Oficial pelo Staff (Patologista) — HP e IHQ Independentes (Reunião 2 págs. 10–11 e 39)
+                </h3>
+                <p class="text-[11px] text-emerald-800">
+                  O laudo sai com o nome do <strong>Staff Patologista</strong> e do <strong>Residente</strong> que atuou no caso. O Histopatológico e a Imuno-histoquímica podem ser liberados de forma independente.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  @click="tentarAbrirModalLiberacao"
+                  class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg shadow">
+                  ✅ Liberar Laudo Oficial (Exclusivo Staff)
+                </button>
+                <button
+                  @click="executarMicroscopia('ARQUIVAR_LAMINAS')"
+                  class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">
+                  🗄️ Arquivar Lâminas (RF039)
+                </button>
+                <button
+                  v-if="exameAtivo.requer_siscan && !exameAtivo.siscan_lancado"
+                  @click="executarMicroscopia('REGISTRAR_SISCAN')"
+                  class="bg-pink-700 hover:bg-pink-800 text-white font-bold px-4 py-2 rounded-lg">
+                  🎗️ Confirmar SISCAN
+                </button>
+                <button
+                  @click="modalCancelarExame = true"
+                  class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3 py-2 rounded-lg">
+                  🚫 Cancelar Exame na Área Executora
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL DE CONFIRMAÇÃO EXPLÍCITA DE AÇÃO CRÍTICA (RNF009) -->
-    <div v-if="modalConfirmarLiberacao && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <!-- MODAL: AUTENTICAR RETIRADA NA RECEPÇÃO (LOGIN + SENHA DO TÉCNICO) & ATRIBUIR CASO (Reunião 2 págs. 19-20 e 23-24) -->
+    <div v-if="modalRetiradaAberto && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-        <h3 class="text-base font-extrabold text-emerald-900">⚠️ Confirmação Explícita de Liberação (RNF009)</h3>
-        <p class="text-slate-700 leading-relaxed">
-          Você confirma que o laudo oficial do exame <strong>{{ exameAtivo.codigo_sap }}</strong> (Paciente: <strong>{{ exameAtivo.nome_paciente }}</strong>) foi assinado e liberado no AGHU?
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="text-base font-extrabold text-indigo-900">
+            🔐 Retirada Autenticada & Atribuição ({{ exameAtivo.codigo_sap }})
+          </h3>
+          <button @click="modalRetiradaAberto = false" class="text-lg font-bold text-slate-400">✕</button>
+        </div>
+        <p class="text-slate-600">
+          Substitui o caderno de protocolo físico: mesmo que o computador da recepção esteja aberto no login do recepcionista, o técnico/residente confirma com <strong>seu login e senha</strong> que retirou o frasco.
         </p>
+
+        <div class="space-y-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">1. Profissional que Está Retirando na Recepção (Login):</label>
+            <select v-model="formRetirada.login_tecnico" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
+              <option v-for="prof in catalogos.equipe_macroscopia" :key="prof.login" :value="prof.login">
+                {{ prof.login }} — {{ prof.nome }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">2. Senha Corporativa para Assinar a Retirada:</label>
+            <input
+              v-model="formRetirada.senha_tecnico"
+              type="password"
+              placeholder="Digite sua senha para confirmar a retirada..."
+              class="w-full border rounded-lg px-3 py-2"
+            />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">3. Atribuir Análise Macroscópica para (Divisão entre os 9 Profissionais):</label>
+            <select v-model="formRetirada.atribuido_para" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
+              <option v-for="prof in catalogos.equipe_macroscopia" :key="prof.login" :value="prof.login">
+                {{ prof.nome }}
+              </option>
+            </select>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
-          <button @click="modalConfirmarLiberacao = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Voltar</button>
-          <button @click="modalConfirmarLiberacao = false; executarMicroscopia('LIBERAR_EXAME')" class="px-5 py-2 bg-emerald-700 text-white rounded-lg font-bold">
-            Sim, Confirmar Liberação
+          <button @click="modalRetiradaAberto = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Cancelar</button>
+          <button @click="confirmarRetiradaAtribuicao" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold">
+            ✅ Autenticar Retirada e Atribuir
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL DE CANCELAMENTO INDIVIDUAL DE EXAME (Reunião págs. 32-35) -->
+    <!-- MODAL: CADASTRAR NOVA MÁSCARA DE MACROSCOPIA (Reunião 2 pág. 29-30) -->
+    <div v-if="modalNovaMascara" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+        <h3 class="text-base font-extrabold text-blue-900">+ Cadastrar Nova Máscara de Macroscopia</h3>
+        <div>
+          <label class="font-bold block mb-1">Título da Máscara (Ex: Biópsia de Pele / Vesícula Biliar):</label>
+          <input v-model="novaMascara.titulo" type="text" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Texto Padrão do Carimbo Macroscópico:</label>
+          <textarea v-model="novaMascara.texto" rows="3" class="w-full border rounded-lg p-2.5"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button @click="modalNovaMascara = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Cancelar</button>
+          <button @click="adicionarNovaMascaraLocal" class="px-4 py-2 bg-blue-700 text-white rounded-lg font-bold">Salvar Máscara</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO EXPLÍCITA DE LIBERAÇÃO PELO STAFF (RNF009 + Reunião 2 págs. 10-11) -->
+    <div v-if="modalConfirmarLiberacao && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+        <h3 class="text-base font-extrabold text-emerald-900">⚠️ Confirmação de Liberação pelo Staff (RNF009)</h3>
+        <p class="text-slate-700 leading-relaxed">
+          Você confirma, como <strong>Médico Patologista (Staff: {{ operadorLogado }})</strong>, a revisão e liberação oficial do exame <strong>{{ exameAtivo.codigo_sap }}</strong> (Residente associado: <strong>{{ exameAtivo.residente_responsavel || 'N/A' }}</strong>)?
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button @click="modalConfirmarLiberacao = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Voltar</button>
+          <button @click="modalConfirmarLiberacao = false; executarMicroscopia('LIBERAR_EXAME')" class="px-5 py-2 bg-emerald-700 text-white rounded-lg font-bold">
+            Sim, Liberar Laudo Oficial
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CANCELAMENTO NA ÁREA EXECUTORA -->
     <div v-if="modalCancelarExame && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-        <h3 class="text-base font-extrabold text-rose-900">🚫 Cancelar Exame Individualmente ({{ exameAtivo.codigo_sap }})</h3>
+        <h3 class="text-base font-extrabold text-rose-900">🚫 Cancelar Exame na Área Executora ({{ exameAtivo.codigo_sap }})</h3>
         <p class="text-slate-600">
-          Cancela apenas o exame <strong>{{ exameAtivo.codigo_sap }}</strong> (ex: cancelar somente a IHQ mantendo o Histopatológico ativo), preservando o histórico.
+          Como o exame já ingressou na área executora, o cancelamento encerra o código <strong>{{ exameAtivo.codigo_sap }}</strong> (mantendo o histórico) e exige nova solicitação caso o material seja reenviado.
         </p>
         <textarea
           v-model="formMicro.motivo_cancelamento"
           rows="2"
-          placeholder="Informe o motivo do cancelamento ou devolução na bancada..."
+          placeholder="Informe o motivo do cancelamento na área executora..."
           class="w-full border border-rose-300 rounded-lg p-2.5"
         ></textarea>
         <div class="flex justify-end gap-2">
@@ -516,13 +793,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '../services/api'
 
 const abaSetor = ref<'MACRO' | 'PROC' | 'MICRO'>('MACRO')
-const perfilAtivo = ref('Macroscopista')
-const operadorLogado = ref('dr.patologia.hc')
+const perfilAtivo = ref('Médico Patologista')
+const operadorLogado = ref('dra.jaque.staff')
 const codigoBipado = ref('')
+const filtroProfissional = ref('')
 const filaRecebidos = ref<any[]>([])
 const exameAtivo = ref<any>(null)
 const mensagemSucesso = ref('')
@@ -530,19 +808,48 @@ const mensagemErro = ref('')
 const etiquetaModal = ref<any>(null)
 const modalConfirmarLiberacao = ref(false)
 const modalCancelarExame = ref(false)
+const modalRetiradaAberto = ref(false)
+const modalNovaMascara = ref(false)
+
+const catalogos = ref<any>({
+  mascaras_macroscopia: [],
+  coloracoes_especiais: ['Nenhuma (Somente HE Padrão — 1 lâmina por cassete)'],
+  anticorpos_ihq: ['HER2', 'p63', 'RE (Receptor de Estrógeno)', 'RP (Receptor de Progesterona)', 'Ki-67'],
+  equipe_macroscopia: [],
+  opcoes_fragmentos: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Vários (>10 fragmentos)']
+})
+
+const novaMascara = ref({ titulo: '', texto: '' })
+
+const formRetirada = ref({
+  login_tecnico: 'daniel.mina',
+  senha_tecnico: '123456',
+  atribuido_para: 'daniel.mina'
+})
 
 const formMacro = ref({
   frasco_id: 0,
+  mascara_selecionada: '',
   descricao_macroscopica: '',
-  quantidade_cassetes: 2,
+  quantidade_cassetes: 1,
+  quantidade_fragmentos: '3',
+  coloracao_especial: 'Nenhuma (Somente HE Padrão — 1 lâmina por cassete)',
+  sigla_custom: '',
   descricao_fragmentos: 'Fragmentos representativos em totalidade'
 })
 
 const formProc = ref({
   quantidade_blocos: 1,
-  quantidade_laminas: 2,
+  quantidade_laminas: 1,
   tipo_coloracao: 'H&E (Hematoxilina-Eosina)',
   marcador_ihq: ''
+})
+
+const painelAnticorpos = ref<Array<{ anticorpo: string; resultado: string; observacao: string }>>([])
+const novoAnticorpo = ref({
+  anticorpo: 'HER2',
+  resultado: 'Positivo Forte (3+)',
+  observacao: ''
 })
 
 const formMicro = ref({
@@ -555,6 +862,95 @@ const formMicro = ref({
   justificativa: 'Elucidação diagnóstica complementar solicitada pela preceptoria',
   motivo_cancelamento: ''
 })
+
+const filaFiltradaPorProfissional = computed(() => {
+  if (!filtroProfissional.value) return filaRecebidos.value
+  return filaRecebidos.value.filter((e: any) => e.atribuido_para === filtroProfissional.value)
+})
+
+const todosCassetesDoExame = computed(() => {
+  if (!exameAtivo.value?.arvore_subprodutos) return []
+  const lista: any[] = []
+  for (const f of exameAtivo.value.arvore_subprodutos) {
+    for (const c of f.cassetes || []) {
+      lista.push(c)
+    }
+  }
+  return lista
+})
+
+const carregarCatalogos = async () => {
+  try {
+    const res = await api.get('/api/sap/catalogos-laboratorio')
+    catalogos.value = res.data
+    if (res.data.coloracoes_especiais?.length) {
+      formMacro.value.coloracao_especial = res.data.coloracoes_especiais[0]
+    }
+  } catch {
+    // ignore
+  }
+}
+
+const aplicarMascaraMacroscopia = () => {
+  const m = catalogos.value.mascaras_macroscopia.find((x: any) => x.id === formMacro.value.mascara_selecionada)
+  if (m) {
+    formMacro.value.descricao_macroscopica = m.texto
+  }
+}
+
+const adicionarNovaMascaraLocal = () => {
+  if (!novaMascara.value.titulo || !novaMascara.value.texto) return
+  const id = `custom_${Date.now()}`
+  catalogos.value.mascaras_macroscopia.push({
+    id,
+    titulo: novaMascara.value.titulo,
+    texto: novaMascara.value.texto
+  })
+  formMacro.value.mascara_selecionada = id
+  formMacro.value.descricao_macroscopica = novaMascara.value.texto
+  novaMascara.value = { titulo: '', texto: '' }
+  modalNovaMascara.value = false
+}
+
+const adicionarAnticorpoAoPainel = () => {
+  if (!novoAnticorpo.value.anticorpo) return
+  painelAnticorpos.value.push({
+    anticorpo: novoAnticorpo.value.anticorpo,
+    resultado: novoAnticorpo.value.resultado,
+    observacao: novoAnticorpo.value.observacao
+  })
+  novoAnticorpo.value.observacao = ''
+}
+
+const tentarAbrirModalLiberacao = () => {
+  mensagemErro.value = ''
+  if (perfilAtivo.value === 'Residente') {
+    mensagemErro.value =
+      'Bloqueio de Perfil (RBAC): O Residente pode elaborar e salvar o laudo prévio, mas a liberação oficial do laudo só é permitida ao Médico Patologista (Staff).'
+    return
+  }
+  modalConfirmarLiberacao.value = true
+}
+
+const confirmarRetiradaAtribuicao = async () => {
+  if (!exameAtivo.value) return
+  mensagemErro.value = ''
+  mensagemSucesso.value = ''
+  try {
+    const res = await api.post('/api/sap/macroscopia/retirada-atribuicao', {
+      exame_id: exameAtivo.value.id,
+      login_tecnico: formRetirada.value.login_tecnico,
+      senha_tecnico: formRetirada.value.senha_tecnico,
+      atribuido_para: formRetirada.value.atribuido_para
+    })
+    sincronizarFormularioComExame(res.data.exame)
+    mensagemSucesso.value = res.data.mensagem
+    modalRetiradaAberto.value = false
+    await carregarFilaRecebidos()
+  } catch (err: any) {
+    mensagemErro.value = err.response?.data?.detail || 'Falha ao autenticar retirada.'
+  }
+}
 
 const carregarFilaRecebidos = async () => {
   try {
@@ -573,9 +969,12 @@ const sincronizarFormularioComExame = (ex: any) => {
   if (ex.arvore_subprodutos && ex.arvore_subprodutos.length > 0) {
     formMacro.value.frasco_id = ex.arvore_subprodutos[0].id
   }
-  formMacro.value.descricao_macroscopica = ex.descricao_macroscopica || `Espécime recebido em formol referente a ${ex.descricao_material}, medindo 2,5 x 1,8 x 1,0 cm, superfície pardo-acastanhada e elástica.`
+  formMacro.value.descricao_macroscopica =
+    ex.descricao_macroscopica ||
+    `Fragmento residual, irregular, filiforme, elástico, pardacento referente a ${ex.descricao_material}, medindo 1,5 x 0,2 cm.`
   formMicro.value.laudo_previo = ex.laudo_previo_residente || ''
   formMicro.value.diagnostico_associado = ex.diagnostico_associado || ''
+  painelAnticorpos.value = Array.isArray(ex.painel_anticorpos) ? [...ex.painel_anticorpos] : []
 }
 
 const identificarSubproduto = async () => {
@@ -614,8 +1013,12 @@ const salvarMacroscopiaGerarCassetes = async () => {
     const res = await api.post('/api/sap/macroscopia/registrar', {
       exame_id: exameAtivo.value.id,
       frasco_id: formMacro.value.frasco_id,
+      mascara_macroscopia: formMacro.value.mascara_selecionada || undefined,
       descricao_macroscopica: formMacro.value.descricao_macroscopica,
       quantidade_cassetes: formMacro.value.quantidade_cassetes,
+      quantidade_fragmentos: formMacro.value.quantidade_fragmentos,
+      coloracao_especial: formMacro.value.coloracao_especial,
+      sigla_custom: formMacro.value.sigla_custom || undefined,
       descricao_fragmentos: formMacro.value.descricao_fragmentos,
       operador: operadorLogado.value
     })
@@ -680,6 +1083,7 @@ const executarMicroscopia = async (acao: string) => {
       acao_microscopia: acao,
       laudo_previo: formMicro.value.laudo_previo,
       diagnostico_associado: formMicro.value.diagnostico_associado,
+      painel_anticorpos: painelAnticorpos.value,
       decisao: formMicro.value.decisao,
       observacao_revisao: formMicro.value.observacao_revisao,
       tipo_pedido: formMicro.value.tipo_pedido,
@@ -701,7 +1105,8 @@ const imprimirJanela = () => {
   window.print()
 }
 
-onMounted(() => {
-  carregarFilaRecebidos()
+onMounted(async () => {
+  await carregarCatalogos()
+  await carregarFilaRecebidos()
 })
 </script>

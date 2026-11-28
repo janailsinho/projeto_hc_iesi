@@ -86,6 +86,12 @@
             class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
             🖨️ Imprimir Ficha de Trabalho (Única da Recepção)
           </button>
+          <button
+            @click="reverterRecebimentoAtual(exameRecemGerado)"
+            class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition"
+            title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
+            ↩️ Cancelar Recebimento / Devolver ao Setor
+          </button>
           <router-link
             to="/bancadas"
             class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
@@ -481,6 +487,7 @@
               <th class="p-3">Tipo / Motivo da Não Conformidade</th>
               <th class="p-3">Responsável</th>
               <th class="p-3">Status</th>
+              <th class="p-3">Termo Impresso</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
@@ -500,6 +507,14 @@
                 >
                   {{ rej.superada ? `Superada (${rej.data_superacao})` : 'Devolvida / Aguardando Retorno' }}
                 </span>
+              </td>
+              <td class="p-3">
+                <button
+                  @click="termoDevolucaoImpresso = rej"
+                  class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-2.5 py-1 rounded text-[11px]"
+                >
+                  🖨️ Termo Física
+                </button>
               </td>
             </tr>
             <tr v-if="!listaRejeicoes.length">
@@ -640,6 +655,44 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL: TERMO IMPRESSO DE NÃO CONFORMIDADE / DEVOLUÇÃO AO CONTÍNUO (Reunião 2 págs. 15 e 18) -->
+    <div v-if="termoDevolucaoImpresso" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+        <div class="flex justify-between items-center border-b border-rose-200 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-rose-900">
+              📄 TERMO DE NÃO CONFORMIDADE E DEVOLUÇÃO DE AMOSTRA (SAP / HC-UFPE)
+            </h3>
+            <p class="text-[11px] text-slate-500">Via impressa para acompanhar o material devolvido pelo contínuo ao setor solicitante</p>
+          </div>
+          <button @click="termoDevolucaoImpresso = null" class="text-lg font-bold text-slate-400">✕</button>
+        </div>
+
+        <div class="p-4 bg-rose-50/70 rounded-xl border border-rose-300 space-y-2">
+          <p><strong>Solicitação AGHU:</strong> <span class="font-mono font-bold text-sm">#{{ termoDevolucaoImpresso.codigo_solicitacao }}</span> (Amostra: {{ termoDevolucaoImpresso.numero_amostra }})</p>
+          <p><strong>Paciente / Prontuário:</strong> {{ termoDevolucaoImpresso.nome_paciente }} (Pront: {{ termoDevolucaoImpresso.prontuario }})</p>
+          <p><strong>Setor de Origem / Devolução:</strong> {{ termoDevolucaoImpresso.origem_unidade }} → {{ termoDevolucaoImpresso.setor_devolucao }}</p>
+          <p><strong>Tipo de Ocorrência:</strong> {{ termoDevolucaoImpresso.tipo_inconformidade }}</p>
+          <p><strong>Motivo da Recusa / Devolução:</strong> <span class="font-bold text-rose-900">{{ termoDevolucaoImpresso.motivo_padrao }}</span></p>
+          <p v-if="termoDevolucaoImpresso.detalhe_outros"><strong>Observação Adicional:</strong> {{ termoDevolucaoImpresso.detalhe_outros }}</p>
+          <p><strong>Data / Hora e Responsável SAP:</strong> {{ termoDevolucaoImpresso.data_rejeicao }} — {{ termoDevolucaoImpresso.responsavel }}</p>
+        </div>
+
+        <p class="text-[11px] text-slate-500 italic">
+          Assinatura do Portador / Contínuo na Retirada: ____________________________________________________
+        </p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button @click="imprimirJanela" class="bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 rounded-lg font-bold">
+            🖨️ Imprimir Termo de Devolução
+          </button>
+          <button @click="termoDevolucaoImpresso = null" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg font-semibold">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -669,6 +722,7 @@ const listaRejeicoes = ref<any[]>([])
 const modalRejeicaoAberto = ref(false)
 const etiquetaSelecionadaZPL = ref<any>(null)
 const modalFichaAberta = ref(false)
+const termoDevolucaoImpresso = ref<any>(null)
 
 const formRejeicao = ref({
   tipo_inconformidade: 'Frasco / Material Físico',
@@ -818,7 +872,7 @@ const salvarRejeicao = async () => {
   if (!solicitacaoEncontrada.value) return
   erroRecebimento.value = ''
   try {
-    await api.post('/api/sap/rejeicoes', {
+    const res = await api.post('/api/sap/rejeicoes', {
       codigo_solicitacao: solicitacaoEncontrada.value.codigo_solicitacao,
       numero_amostra: amostrasMarcadas.value.join(', ') || 'Todas',
       nome_paciente: solicitacaoEncontrada.value.nome_paciente,
@@ -831,10 +885,32 @@ const salvarRejeicao = async () => {
       operador: 'recepcionista.hc'
     })
     modalRejeicaoAberto.value = false
+    termoDevolucaoImpresso.value = res.data.rejeicao
     await consultarSolicitacaoCSV()
     await carregarRejeicoes()
   } catch (err: any) {
     erroRecebimento.value = err.response?.data?.detail || 'Erro ao registrar rejeição.'
+  }
+}
+
+const reverterRecebimentoAtual = async (exame: any) => {
+  if (!exame) return
+  erroRecebimento.value = ''
+  try {
+    const res = await api.post('/api/sap/reverter-recebimento', {
+      exame_id: exame.id,
+      codigo_sap: exame.codigo_sap,
+      motivo_padrao: 'Falta de descrição do material no frasco ou na requisição',
+      operador: 'recepcionista.hc'
+    })
+    exameRecemGerado.value = null
+    termoDevolucaoImpresso.value = res.data.termo_devolucao
+    if (inputCodigoSolicitacao.value) {
+      await consultarSolicitacaoCSV()
+    }
+    await carregarRejeicoes()
+  } catch (err: any) {
+    erroRecebimento.value = err.response?.data?.detail || 'Não foi possível reverter o recebimento.'
   }
 }
 

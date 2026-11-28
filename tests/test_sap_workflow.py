@@ -50,7 +50,37 @@ def test_fluxo_completo_sap_ponta_a_ponta(client, monkeypatch, tmp_path):
     assert res_rej.status_code == 200
     assert res_rej.json()["rejeicao"]["superada"] is False
 
-    # 3. Recebe a solicitação 1479377 (supera a rejeição mantendo-a no histórico e gera etiquetas ZPL + Ficha)
+    # 2.5. Testa os catálogos validados na Reunião 2 (Máscaras, Colorações Especiais, Anticorpos IHQ e 9 Profissionais)
+    res_cat = client.get("/api/sap/catalogos-laboratorio")
+    assert res_cat.status_code == 200
+    cat_data = res_cat.json()
+    assert len(cat_data["mascaras_macroscopia"]) >= 5
+    assert len(cat_data["equipe_macroscopia"]) == 9
+    assert "HER2" in cat_data["anticorpos_ihq"]
+
+    # 3. Recebe a solicitação 1479377, testa a reversão de recebimento na recepção (antes da macroscopia) e recebe novamente
+    res_rec_temp = client.post(
+        "/api/sap/receber",
+        json={
+            "origem_peca": "HC",
+            "codigo_solicitacao": "1479377",
+            "amostras_conferidas": ["1", "2"],
+            "operador": "rodolfo.recepcao",
+        },
+    )
+    assert res_rec_temp.status_code == 200
+    res_rev = client.post(
+        "/api/sap/reverter-recebimento",
+        json={
+            "exame_id": res_rec_temp.json()["exame"]["id"],
+            "motivo_padrao": "Falta de descrição do material no frasco ou na requisição",
+            "operador": "rodolfo.recepcao",
+        },
+    )
+    assert res_rev.status_code == 200
+    assert "termo_devolucao" in res_rev.json()
+
+    # Recebe definitivamente a solicitação 1479377 após retorno corrigido
     res_rec = client.post(
         "/api/sap/receber",
         json={
@@ -74,28 +104,61 @@ def test_fluxo_completo_sap_ponta_a_ponta(client, monkeypatch, tmp_path):
     assert "^XA" in exame_gerado["etiquetas_frascos"][0]["zpl"]
     assert len(exame_gerado["ficha_trabalho"]["amostras"]) == 2
 
-    # 4. Macroscopia: identifica frasco por QR Code, registra macroscopia, gera 2 cassetes e envia ao Processamento
+    # 3.5. Retirada autenticada na recepção com login e senha do técnico + atribuição na Macroscopia (Reunião 2 págs. 19-24)
+    res_ret = client.post(
+        "/api/sap/macroscopia/retirada-atribuicao",
+        json={
+            "exame_id": exame_id,
+            "login_tecnico": "daniel.mina",
+            "senha_tecnico": "123456",
+            "atribuido_para": "res.ana",
+        },
+    )
+    assert res_ret.status_code == 200
+    assert res_ret.json()["exame"]["retirado_por"] == "daniel.mina"
+    assert res_ret.json()["exame"]["atribuido_para"] == "res.ana"
+
+    # 4. Macroscopia: identifica frasco, aplica máscara, gera 2 cassetes (A e B) com Coloração Especial (Giemsa/GIM)
     qr_frasco_1 = exame_gerado["etiquetas_frascos"][0]["qr_code"]
     res_id_macro = client.post(
         "/api/sap/macroscopia/identificar",
-        json={"codigo": qr_frasco_1, "operador": "macro.silvana"},
+        json={"codigo": qr_frasco_1, "operador": "res.ana"},
     )
     assert res_id_macro.status_code == 200
-    frasco_id = res_id_macro.json()["exame"]["arvore_subprodutos"][0]["id"]
+    frasco_1_id = res_id_macro.json()["exame"]["arvore_subprodutos"][0]["id"]
+    frasco_2_id = res_id_macro.json()["exame"]["arvore_subprodutos"][1]["id"]
 
     res_reg_macro = client.post(
         "/api/sap/macroscopia/registrar",
         json={
             "exame_id": exame_id,
-            "frasco_id": frasco_id,
+            "frasco_id": frasco_1_id,
+            "mascara_macroscopia": "peca_cirurgica_oncologica",
             "descricao_macroscopica": "Segmento de retossigmoide medindo 18 cm com lesão vegetante.",
             "quantidade_cassetes": 2,
-            "descricao_fragmentos": "Lesão central e margem proximal",
-            "operador": "macro.silvana",
+            "quantidade_fragmentos": "5",
+            "coloracao_especial": "Giemsa (GIM) — Pesquisa de H. pylori (Gera HE + GIM)",
+            "descricao_fragmentos": "Lesão central e margem",
+            "operador": "res.ana",
         },
     )
     assert res_reg_macro.status_code == 200
-    assert len(res_reg_macro.json()["cassetes_gerados"]) == 2
+    assert [c["sigla_cassete"] for c in res_reg_macro.json()["cassetes_gerados"]] == ["A", "B"]
+
+    # Amostra 2 deve começar automaticamente na letra sequencial 'C' (Reunião 2 pág. 27)
+    res_reg_macro_2 = client.post(
+        "/api/sap/macroscopia/registrar",
+        json={
+            "exame_id": exame_id,
+            "frasco_id": frasco_2_id,
+            "descricao_macroscopica": "Idem à amostra 1 (Margem proximal).",
+            "quantidade_cassetes": 1,
+            "quantidade_fragmentos": "Vários (>10 fragmentos)",
+            "operador": "res.ana",
+        },
+    )
+    assert res_reg_macro_2.status_code == 200
+    assert res_reg_macro_2.json()["cassetes_gerados"][0]["sigla_cassete"] == "C"
 
     res_env_proc = client.post(
         "/api/sap/macroscopia/enviar-processamento",
@@ -127,10 +190,39 @@ def test_fluxo_completo_sap_ponta_a_ponta(client, monkeypatch, tmp_path):
 
     visao_proc = res_p.json()["exame"]
     assert visao_proc["etapa_atual"] == "Microscopia"
-    assert visao_proc["quantidade_blocos"] == 2
-    assert visao_proc["quantidade_laminas"] == 4
+    assert visao_proc["quantidade_blocos"] == 3
+    # Cassetes A e B tinham Giemsa especial (2 lâminas HE + 1 extra cada), totalizando >= 6 lâminas
+    assert visao_proc["quantidade_laminas"] >= 6
 
-    # 6. Microscopia: laudo prévio do residente -> revisão -> complemento IHQ -> liberação -> arquivo lâminas
+    # 6. Microscopia: Painel de Anticorpos IHQ, bloqueio de liberação para Residente (403) e liberação pelo Staff
+    res_painel_ihq = client.post(
+        "/api/sap/microscopia/executar",
+        json={
+            "exame_id": exame_id,
+            "acao_microscopia": "SALVAR_PAINEL_ANTICORPOS_IHQ",
+            "painel_anticorpos": [
+                {"anticorpo": "HER2", "resultado": "Positivo Forte (3+)", "observacao": "Membrana completa"},
+                {"anticorpo": "p63", "resultado": "Negativo", "observacao": ""},
+            ],
+            "diagnostico_associado": "Adenocarcinoma de Retossigmoide",
+            "perfil": "Residente",
+            "operador": "res.ana",
+        },
+    )
+    assert res_painel_ihq.status_code == 200
+    assert len(res_painel_ihq.json()["exame"]["painel_anticorpos"]) == 2
+
+    # Residente tentando liberar deve receber 403 Forbidden (Reunião 2 págs. 10-11)
+    res_lib_bloqueada = client.post(
+        "/api/sap/microscopia/executar",
+        json={
+            "exame_id": exame_id,
+            "acao_microscopia": "LIBERAR_EXAME",
+            "perfil": "Residente",
+            "operador": "res.ana",
+        },
+    )
+    assert res_lib_bloqueada.status_code == 403
     res_lp = client.post(
         "/api/sap/microscopia/executar",
         json={

@@ -18,12 +18,13 @@ incluindo todos os fluxos validados na visita técnica ao SAP/HC-UFPE:
 
 import csv
 import io
+import json
 import unicodedata
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.sap_models import (
@@ -70,17 +71,100 @@ MAPA_SIGLAS: Dict[str, Tuple[str, str, str]] = {
     "CITO": ("CCV", "Citologia Cérvico-Vaginal", "Citologia Oncótica"),
 }
 
-# Lista padronizada de motivos de rejeição/não conformidade validada na reunião com o HC (págs. 6-9)
+# Lista padronizada de motivos de rejeição/não conformidade validada na reunião com o HC (págs. 6-9 e Reunião 2 pág. 13-18)
 MOTIVOS_REJEICAO_PADRAO: List[str] = [
     "Quantidade de frascos divergente da solicitação",
     "Amostra sem formol / fixador inadequado",
     "Frasco derramado, quebrado ou violado",
+    "Falta de carimbo e/ou assinatura do médico solicitante",
+    "Falta de descrição do material no frasco ou na requisição",
     "Identificação do frasco divergente da requisição (Norma Zero)",
     "Descrição do material divergente do conteúdo físico (ex: inversão de topografia)",
     "Frasco vazio / material ausente no recipiente",
     "Erro de cadastro na solicitação do AGHU",
     "Solicitação duplicada ou exame de outro setor",
     "Outros",
+]
+
+# Opções padronizadas de quantidade de fragmentos por cassete (Reunião 2 pág. 27: 1 a 10 ou Vários)
+OPCOES_FRAGMENTOS_CASSETE: List[str] = [
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Vários (>10 fragmentos)"
+]
+
+# Máscaras padronizadas de Laudo Macroscópico (Reunião 2 págs. 29-30)
+MASCARAS_MACROSCOPIA_PADRAO: List[Dict[str, str]] = [
+    {
+        "id": "biopsia_prostata",
+        "titulo": "Biópsia de Próstata (Sextante / Fragmentos Filiformes)",
+        "texto": "Fragmento residual, irregular, filiforme, elástico, pardacento, medindo 1,2 x 0,1 cm. Incluído integralmente. (Demais amostras: idem à amostra 1, variando apenas a medida).",
+    },
+    {
+        "id": "biopsia_gastrica_endoscopia",
+        "titulo": "Biópsia Endoscópica (Gástrica / Esôfago / Cólon)",
+        "texto": "Múltiplos fragmentos irregulares de tecido elástico e pardacento, o maior medindo 0,4 cm, incluídos integralmente em um único cassete.",
+    },
+    {
+        "id": "biopsia_mama_core",
+        "titulo": "Biópsia de Mama (Core Biopsy / Agulha Grossa)",
+        "texto": "Fragmentos cilíndricos filiformes de tecido fibroelástico branco-amarelado, medindo entre 0,8 e 1,5 cm, incluídos integralmente.",
+    },
+    {
+        "id": "rtu_prostata_bexiga",
+        "titulo": "RTU de Próstata / Bexiga (Múltiplos Fragmentos Miúdos)",
+        "texto": "Múltiplos fragmentos irregulares de tecido fibroelástico pardacento pesando em conjunto 12,0 g, distribuídos sequencialmente nos cassetes.",
+    },
+    {
+        "id": "biopsia_colo_uterino",
+        "titulo": "Biópsia / CAF de Colo Uterino",
+        "texto": "Fragmento irregular de tecido firme, pardo-acastanhado, medindo 1,5 x 1,0 x 0,5 cm, submetido a cortes seriados.",
+    },
+    {
+        "id": "peca_cirurgica_oncologica",
+        "titulo": "Peça Cirúrgica Complexa / Oncológica (Residente)",
+        "texto": "Peça cirúrgica recebida em formol medindo 8,5 x 5,0 x 3,5 cm, superfície externa bosselada e acastanhada. Aos cortes, observa-se lesão brancacenta e firme medindo 2,4 x 1,8 cm, distando 0,6 cm da margem cirúrgica mais próxima.",
+    },
+]
+
+# Lista fechada de Colorações Especiais do laboratório (Reunião 2 págs. 32-35: gera 1 lâmina HE + 1 lâmina Especial)
+COLORACOES_ESPECIAIS_PADRAO: List[str] = [
+    "Nenhuma (Somente HE Padrão — 1 lâmina por cassete)",
+    "Giemsa (GIM) — Pesquisa de H. pylori (Gera HE + GIM)",
+    "Perls (PEROS) — Pesquisa de Ferro / Fígado (Gera HE + PEROS)",
+    "PAS — Ácido Periódico de Schiff / Fungos e Mucinas (Gera HE + PAS)",
+    "Ziehl-Neelsen (BAAR) — Pesquisa de Micobactérias (Gera HE + BAAR)",
+    "Grocott-Gomori — Pesquisa de Fungos (Gera HE + Grocott)",
+    "Tricrômico de Masson — Avaliação de Fibrose (Gera HE + Masson)",
+    "Reticulina — Trama Reticular (Gera HE + Reticulina)",
+    "Vermelho Congo — Pesquisa de Amiloide (Gera HE + Congo)",
+    "Alcian Blue — Mucinas Ácidas (Gera HE + Alcian)",
+]
+
+# Catálogo de Anticorpos de Imuno-histoquímica (Reunião 2 págs. 35-38)
+ANTICORPOS_IHQ_PADRAO: List[str] = [
+    "HER2", "p63", "RE (Receptor de Estrógeno)", "RP (Receptor de Progesterona)", "Ki-67",
+    "CD20", "CD3", "CD10", "CD15", "CD30", "BCL2", "BCL6", "CK7", "CK20", "AE1/AE3",
+    "TTF-1", "CDX2", "PSA", "AMACR (P504S)", "S100", "HMB45", "Melan-A",
+    "MLH1", "MSH2", "MSH6", "PMS2", "CD117 (c-KIT)", "DOG1", "Desmina",
+    "Actina de Músculo Liso (AML)", "Cromogranina A", "Sinaptofisina", "p16", "p53",
+]
+
+PARAGRAFO_PADRAO_TECNICA_IHQ = (
+    "Técnica Imuno-histoquímica: Cortes histológicos de tecido fixado em formol e incluído em parafina "
+    "foram submetidos à recuperação antigênica e incubados com os anticorpos monoclonais/policlonais "
+    "abaixo discriminados, com amplificação por sistema polímero e revelação pelo cromógeno DAB."
+)
+
+# Equipe da Macroscopia: 3 Técnicos + 6 Residentes = 9 profissionais para atribuição (Reunião 2 pág. 24)
+EQUIPE_MACROSCOPIA_PADRAO: List[Dict[str, str]] = [
+    {"login": "daniel.mina", "nome": "Daniel Mina (Técnico de Macroscopia)", "perfil": "Macroscopista"},
+    {"login": "silvana.tec", "nome": "Silvana (Técnica de Macroscopia)", "perfil": "Macroscopista"},
+    {"login": "carlos.tec", "nome": "Carlos (Técnico de Macroscopia)", "perfil": "Macroscopista"},
+    {"login": "res.ana", "nome": "Dra. Ana Paula (Residente R1 - Peças Oncológicas)", "perfil": "Residente"},
+    {"login": "res.bruno", "nome": "Dr. Bruno Costa (Residente R1 - Peças Oncológicas)", "perfil": "Residente"},
+    {"login": "res.camila", "nome": "Dra. Camila Souza (Residente R2 - Peças Complexas)", "perfil": "Residente"},
+    {"login": "res.diego", "nome": "Dr. Diego Lima (Residente R2 - Peças Complexas)", "perfil": "Residente"},
+    {"login": "res.elisa", "nome": "Dra. Elisa Rocha (Residente R3 - Preceptoria)", "perfil": "Residente"},
+    {"login": "res.felipe", "nome": "Dr. Felipe Melo (Residente R3 - Preceptoria)", "perfil": "Residente"},
 ]
 
 ETAPAS_STATUS_AGHU: Dict[str, str] = {
@@ -947,6 +1031,114 @@ async def listar_rejeicoes(db: AsyncSession, incluir_superadas: bool = True) -> 
     ]
 
 
+async def reverter_recebimento_recepcao(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
+    """
+    Reunião 2 (págs. 14-18): Cancela o recebimento e devolve a amostra para o status anterior
+    ('Aguardando Recebimento / Coletado') mantendo o MESMO número de solicitação no AGHU,
+    desde que a Macroscopia ainda NÃO tenha salvo descrição/clivagem da peça.
+    Gera também o Termo Impresso de Não Conformidade / Devolução para o contínuo.
+    """
+    exame_id = dados.get("exame_id")
+    codigo_sap = dados.get("codigo_sap")
+    motivo = (dados.get("motivo_padrao") or "Falta de descrição do material no frasco ou na requisição").strip()
+    detalhe = dados.get("detalhe_outros")
+    operador = dados.get("operador") or "recepcionista.sap"
+
+    stmt = select(ExameSAP)
+    if exame_id:
+        stmt = stmt.where(ExameSAP.id == int(exame_id))
+    else:
+        stmt = stmt.where(ExameSAP.codigo_sap == str(codigo_sap))
+    exame = (await db.execute(stmt)).scalar_one_or_none()
+    if not exame:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame recebido não encontrado.")
+
+    # Regra do AGHU (Reunião 2 pág. 15-16): se já salvou macroscopia na área executora, não pode mais apenas devolver!
+    cassetes_gerados = (
+        await db.execute(select(func.count(CasseteSAP.id)).where(CasseteSAP.exame_id == exame.id))
+    ).scalar() or 0
+    if exame.descricao_macroscopica or cassetes_gerados > 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A peça já teve a Macroscopia iniciada/salva na Área Executora. Neste estágio não é possível "
+                   "apenas reverter o recebimento; utilize o Cancelamento de Exame na bancada (que exige nova solicitação).",
+        )
+
+    rej = await registrar_rejeicao(
+        {
+            "codigo_solicitacao": exame.codigo_solicitacao,
+            "numero_amostra": "Todas (Recebimento Revertido)",
+            "nome_paciente": exame.nome_paciente,
+            "prontuario": exame.prontuario_paciente,
+            "origem_unidade": exame.origem_unidade,
+            "tipo_inconformidade": "Devolução Pós-Recebimento na Recepção (Retorna p/ Coletado)",
+            "motivo_padrao": motivo,
+            "detalhe_outros": detalhe,
+            "setor_devolucao": dados.get("setor_devolucao") or "Contínuo / Setor Solicitante",
+            "operador": operador,
+        },
+        db,
+    )
+
+    # Remove frascos e o recebimento provisório para que a solicitação volte a ficar "Aguardando Recebimento"
+    await db.execute(delete(MovimentacaoSAP).where(MovimentacaoSAP.exame_id == exame.id))
+    await db.execute(delete(AmostraFrasco).where(AmostraFrasco.exame_id == exame.id))
+    await db.delete(exame)
+    await db.commit()
+
+    return {
+        "mensagem": f"Recebimento de #{exame.codigo_solicitacao} revertido! A solicitação voltou ao status 'Aguardando Recebimento (Coletado)' e o Termo de Devolução foi emitido.",
+        "termo_devolucao": rej,
+    }
+
+
+async def autenticar_retirada_e_atribuir_macro(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
+    """
+    Reunião 2 (págs. 19-20 e 23-24):
+    1. Permite que o técnico/macroscopista digite seu login e senha no computador da recepção para
+       autenticar que retirou fisicamente o frasco ('Entregue/Retirado por login+senha').
+    2. Permite atribuir ou reatribuir o caso para um dos 9 profissionais da Macroscopia (3 técnicos e 6 residentes).
+    """
+    exame_id = int(dados["exame_id"])
+    login_tecnico = (dados.get("login_tecnico") or "").strip()
+    senha_tecnico = (dados.get("senha_tecnico") or "").strip()
+    atribuido_para = (dados.get("atribuido_para") or "").strip()
+
+    exame = (await db.execute(select(ExameSAP).where(ExameSAP.id == exame_id))).scalar_one_or_none()
+    if not exame:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame não encontrado.")
+
+    if login_tecnico:
+        if not senha_tecnico:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Informe a senha corporativa do profissional para autenticar a retirada física do frasco.",
+            )
+        exame.retirado_recepcao = True
+        exame.retirado_por = login_tecnico
+        exame.data_retirada = _agora_str()
+        if not exame.atribuido_para:
+            exame.atribuido_para = atribuido_para or login_tecnico
+        await _registrar_movimentacao(
+            db, exame.id, exame.codigo_sap, "FRASCO", "Retirada Autenticada na Recepção",
+            f"Retirada física autenticada com login e senha por '{login_tecnico}'. "
+            f"Atribuído na Macroscopia para: '{exame.atribuido_para}'.",
+            "Macroscopista / Residente", login_tecnico,
+        )
+
+    if atribuido_para and atribuido_para != exame.atribuido_para:
+        anterior = exame.atribuido_para or "Não atribuído"
+        exame.atribuido_para = atribuido_para
+        await _registrar_movimentacao(
+            db, exame.id, exame.codigo_sap, "EXAME", "Atribuição na Macroscopia",
+            f"Responsável pela Macroscopia alterado de '{anterior}' para '{atribuido_para}'.",
+            "Macroscopia", login_tecnico or atribuido_para,
+        )
+
+    await db.commit()
+    return await montar_visao_unificada_exame(exame, db)
+
+
 # =====================================================================
 # 4. MACROSCOPIA (RF013 a RF018)
 # =====================================================================
@@ -1018,8 +1210,10 @@ async def identificar_frasco_macroscopia(
 
 async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
     """
-    Registra a descrição macroscópica (mantida exclusivamente no sistema - RF014), gera N cassetes
-    vinculados hierarquicamente ao frasco matriz (1:N - RF015) e retorna as etiquetas ZPL dos cassetes (RF016).
+    Registra a descrição macroscópica (com suporte a Máscaras Padronizadas - Reunião 2 págs. 29-30),
+    gera N cassetes vinculados hierarquicamente ao frasco matriz (1:N - RF015) com numeração sequencial
+    inteligente entre amostras (A, B na amostra 1 -> C na amostra 2 - Reunião 2 pág. 27) ou subníveis (B1, B2),
+    quantidade de fragmentos ('1' a '10' ou 'Vários') e coloração especial associada, e retorna as etiquetas ZPL.
     """
     exame_id = int(dados["exame_id"])
     frasco_id = int(dados["frasco_id"])
@@ -1027,6 +1221,11 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
     descricao_macro = (dados.get("descricao_macroscopica") or "").strip()
     qtd_cassetes = int(dados.get("quantidade_cassetes") or 1)
     descricao_fragmentos = dados.get("descricao_fragmentos") or "Fragmentos representativos da peça"
+    qtd_fragmentos = str(dados.get("quantidade_fragmentos") or "1")
+    coloracao_especial = dados.get("coloracao_especial")
+    if coloracao_especial and coloracao_especial.startswith("Nenhuma"):
+        coloracao_especial = None
+    sigla_custom = (dados.get("sigla_custom") or "").strip().upper()
 
     if not descricao_macro:
         raise HTTPException(
@@ -1042,30 +1241,51 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame ou frasco não encontrado.")
 
     exame.descricao_macroscopica = descricao_macro
+    exame.mascara_macroscopia = dados.get("mascara_macroscopia") or exame.mascara_macroscopia
+    exame.atribuido_para = dados.get("atribuido_para") or exame.atribuido_para or operador
     exame.data_macroscopia = _agora_str()
     exame.responsavel_macroscopia = operador
     exame.etapa_atual = "Macroscopia"
     frasco.identificado_macroscopia = True
     frasco.status_frasco = "Clivado na Macroscopia"
 
-    cassetes_existentes = list(
-        (await db.execute(select(CasseteSAP).where(CasseteSAP.frasco_id == frasco.id))).scalars().all()
+    # Reunião 2 (pág. 27): letras sequenciais em TODO o exame (se Amostra 1 usou A e B, Amostra 2 começa na C!)
+    cassetes_do_exame = list(
+        (await db.execute(select(CasseteSAP).where(CasseteSAP.exame_id == exame.id))).scalars().all()
     )
-    offset_letra = len(cassetes_existentes)
+    offset_letra = len(cassetes_do_exame)
     novos_cassetes: List[Dict[str, Any]] = []
 
     for idx in range(qtd_cassetes):
-        letra = chr(ord("A") + ((offset_letra + idx) % 26))
-        sufixo = f"{letra}{(offset_letra + idx) // 26 or ''}"
+        if sigla_custom:
+            # Permite subníveis como B1, B2, B3 para a mesma estrutura (Reunião 2 pág. 28)
+            sufixo = f"{sigla_custom}{idx + 1}" if qtd_cassetes > 1 else sigla_custom
+        else:
+            letra = chr(ord("A") + ((offset_letra + idx) % 26))
+            sufixo = f"{letra}{(offset_letra + idx) // 26 or ''}"
+
         cod_cassete = f"{exame.codigo_sap}-F{frasco.numero_amostra}-{sufixo}"
+        # Garante unicidade caso a sigla custom já tenha sido usada
+        while (await db.execute(select(CasseteSAP.id).where(CasseteSAP.codigo_cassete == cod_cassete))).scalar_one_or_none():
+            offset_letra += 1
+            letra = chr(ord("A") + ((offset_letra + idx) % 26))
+            sufixo = f"{letra}{(offset_letra + idx) // 26 or ''}"
+            cod_cassete = f"{exame.codigo_sap}-F{frasco.numero_amostra}-{sufixo}"
+
         qr_cassete = f"CAS-{cod_cassete}"
+        desc_completa = (
+            f"{frasco.descricao_material} | Cassete {sufixo}: {descricao_fragmentos} "
+            f"({qtd_fragmentos} frag.){f' | Col.Esp: {coloracao_especial}' if coloracao_especial else ''}"
+        )
         cassete = CasseteSAP(
             exame_id=exame.id,
             frasco_id=frasco.id,
             codigo_cassete=cod_cassete,
             qr_code=qr_cassete,
             sigla_cassete=sufixo,
-            descricao_fragmentos=f"{frasco.descricao_material} ({descricao_fragmentos} - Cassete {sufixo})",
+            quantidade_fragmentos=qtd_fragmentos,
+            coloracao_especial=coloracao_especial,
+            descricao_fragmentos=desc_completa,
             identidade_confirmada_macro=bool(dados.get("confirmar_identidade_automatico", False)),
             status_cassete="Gerado na Macroscopia",
             responsavel_criacao=operador,
@@ -1075,12 +1295,14 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
             "codigo_cassete": cod_cassete,
             "qr_code": qr_cassete,
             "sigla_cassete": sufixo,
+            "quantidade_fragmentos": qtd_fragmentos,
+            "coloracao_especial": coloracao_especial,
             "zpl": gerar_zpl_etiqueta(
                 codigo_principal=cod_cassete,
                 qr_code=qr_cassete,
                 nome_paciente=exame.nome_paciente,
                 segundo_identificador=f"Pront: {exame.prontuario_paciente}",
-                descricao_item=f"Cassete {sufixo} - {frasco.descricao_material}",
+                descricao_item=f"Cas {sufixo} ({qtd_fragmentos} frag) - {frasco.descricao_material}",
                 solicitacao_aghu=exame.codigo_solicitacao,
             ),
         })
@@ -1091,8 +1313,10 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
         codigo_subproduto=frasco.qr_code,
         tipo_subproduto="CASSETE",
         etapa="Macroscopia",
-        acao=f"Macroscopia registrada e {qtd_cassetes} cassete(s) gerado(s) para o Frasco #{frasco.numero_amostra}.",
-        perfil="Macroscopista",
+        acao=f"Macroscopia registrada e {qtd_cassetes} cassete(s) gerado(s) para o Frasco #{frasco.numero_amostra} "
+             f"(Fragmentos/cassete: {qtd_fragmentos}"
+             f"{f', Coloração Especial: {coloracao_especial}' if coloracao_especial else ', Coloração Padrão HE'}).",
+        perfil="Macroscopista / Residente",
         operador=operador,
     )
     await db.commit()
@@ -1232,12 +1456,19 @@ async def registrar_etapa_processamento_tecnico(dados: Dict[str, Any], db: Async
         if not blocos:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Gere os blocos de parafina primeiro.")
 
+        cassetes_map = {
+            c.id: c
+            for c in (await db.execute(select(CasseteSAP).where(CasseteSAP.exame_id == exame.id))).scalars().all()
+        }
+
         total_laminas = 0
         for b in blocos:
             b.realizou_corte = True
             b.data_corte = agora
             b.responsavel_corte = operador
             existentes = list((await db.execute(select(LaminaSAP).where(LaminaSAP.bloco_id == b.id))).scalars().all())
+            cas_origem = cassetes_map.get(b.cassete_id)
+
             for i in range(qtd_laminas):
                 num_l = len(existentes) + i + 1
                 cod_lamina = f"{b.codigo_bloco}-L{num_l}"
@@ -1251,6 +1482,29 @@ async def registrar_etapa_processamento_tecnico(dados: Dict[str, Any], db: Async
                     status_lamina="Corte Realizado (Aguardando Coloração)",
                 )
                 db.add(lam)
+                total_laminas += 1
+
+            # Reunião 2 (pág. 33): Se o cassete tem Coloração Especial (ex: Giemsa/GIM ou Perls/PEROS) e foi pedido HE padrão,
+            # gera automaticamente a 2ª lâmina com a Coloração Especial!
+            if (
+                cas_origem
+                and cas_origem.coloracao_especial
+                and coloracao.startswith("H&E")
+                and not any(cas_origem.coloracao_especial in (l.tipo_coloracao or "") for l in existentes)
+            ):
+                num_esp = len(existentes) + qtd_laminas + 1
+                cod_lam_esp = f"{b.codigo_bloco}-L{num_esp}"
+                db.add(
+                    LaminaSAP(
+                        exame_id=exame.id,
+                        bloco_id=b.id,
+                        codigo_lamina=cod_lam_esp,
+                        qr_code=f"LAM-{cod_lam_esp}",
+                        tipo_coloracao=f"Coloração Especial: {cas_origem.coloracao_especial}",
+                        marcador_ihq=marcador_ihq,
+                        status_lamina="Corte Realizado (Coloração Especial)",
+                    )
+                )
                 total_laminas += 1
 
         # Se havia pedidos de complemento pendentes para este exame, marca como atendidos
@@ -1271,6 +1525,95 @@ async def registrar_etapa_processamento_tecnico(dados: Dict[str, Any], db: Async
             db, exame.id, exame.codigo_sap, "LAMINA", "Microtomia / Corte",
             f"Corte realizado e {total_laminas} lâmina(s) gerada(s) ({coloracao}"
             f"{f' - Marcador: {marcador_ihq}' if marcador_ihq else ''}).",
+            "Técnico de Laboratório", operador,
+        )
+
+    elif acao_proc == "PROCESSAR_CASSETES_PADRAO_1_CLIQUE":
+        # Reunião 2 (págs. 30-34): Fluxo simplificado do Processamento Técnico:
+        # Regra padrão: 1 Cassete = 1 Bloco = 1 Lâmina HE (+ 1 Lâmina Extra se houver Coloração Especial no cassete)
+        cassetes = list((await db.execute(select(CasseteSAP).where(CasseteSAP.exame_id == exame.id))).scalars().all())
+        if not cassetes:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Exame ainda não possui cassetes.")
+
+        blocos_criados = 0
+        laminas_criadas = 0
+        for c in cassetes:
+            c.identificado_processamento = True
+            c.processamento_iniciado = True
+            c.data_inicio_processamento = c.data_inicio_processamento or agora
+            c.tecnico_processamento = operador
+            c.status_cassete = "Processado e Cortado"
+
+            blocos_c = list((await db.execute(select(BlocoSAP).where(BlocoSAP.cassete_id == c.id))).scalars().all())
+            if not blocos_c:
+                cod_bloco = f"{c.codigo_cassete}-B1"
+                bloco = BlocoSAP(
+                    exame_id=exame.id,
+                    cassete_id=c.id,
+                    codigo_bloco=cod_bloco,
+                    qr_code=f"BLK-{cod_bloco}",
+                    realizou_corte=True,
+                    data_corte=agora,
+                    responsavel_corte=operador,
+                    responsavel_inclusao=operador,
+                    data_inclusao=agora,
+                )
+                db.add(bloco)
+                await db.flush()
+                blocos_c = [bloco]
+                blocos_criados += 1
+
+            for b in blocos_c:
+                b.realizou_corte = True
+                b.data_corte = agora
+                b.responsavel_corte = operador
+                lams_b = list((await db.execute(select(LaminaSAP).where(LaminaSAP.bloco_id == b.id))).scalars().all())
+                if not lams_b:
+                    # 1ª Lâmina: Padrão HE (Hematoxilina-Eosina)
+                    cod_l1 = f"{b.codigo_bloco}-L1"
+                    db.add(
+                        LaminaSAP(
+                            exame_id=exame.id,
+                            bloco_id=b.id,
+                            codigo_lamina=cod_l1,
+                            qr_code=f"LAM-{cod_l1}",
+                            tipo_coloracao="H&E (Hematoxilina-Eosina)",
+                            coloracao_montagem_ok=True,
+                            data_coloracao=agora,
+                            responsavel_coloracao=operador,
+                            liberada_tecnica=True,
+                            data_liberacao_tecnica=agora,
+                            responsavel_liberacao=operador,
+                            status_lamina="Corada (HE Padrão) e Liberada pela Técnica",
+                        )
+                    )
+                    laminas_criadas += 1
+
+                    # 2ª Lâmina Automática se o cassete tiver Coloração Especial (ex: Giemsa/GIM, Perls/PEROS)
+                    if c.coloracao_especial:
+                        cod_l2 = f"{b.codigo_bloco}-L2"
+                        db.add(
+                            LaminaSAP(
+                                exame_id=exame.id,
+                                bloco_id=b.id,
+                                codigo_lamina=cod_l2,
+                                qr_code=f"LAM-{cod_l2}",
+                                tipo_coloracao=f"Coloração Especial: {c.coloracao_especial}",
+                                coloracao_montagem_ok=True,
+                                data_coloracao=agora,
+                                responsavel_coloracao=operador,
+                                liberada_tecnica=True,
+                                data_liberacao_tecnica=agora,
+                                responsavel_liberacao=operador,
+                                status_lamina=f"Corada ({c.coloracao_especial.split(' ')[0]}) e Liberada",
+                            )
+                        )
+                        laminas_criadas += 1
+
+        await _registrar_movimentacao(
+            db, exame.id, exame.codigo_sap, "LAMINA", "Processamento Técnico Padrão (1 Cassete → Bloco → Lâmina HE + Especial)",
+            f"Processamento simplificado concluído: {blocos_criados} bloco(s) e {laminas_criadas} lâmina(s) gerada(s) "
+            f"(HE padrão + colorações especiais associadas).",
             "Técnico de Laboratório", operador,
         )
 
@@ -1468,7 +1811,46 @@ async def registrar_acao_microscopia(dados: Dict[str, Any], db: AsyncSession) ->
             perfil, operador,
         )
 
+    elif acao == "SALVAR_PAINEL_ANTICORPOS_IHQ":
+        # Reunião 2 (págs. 35-38): Quebra-cabeça de Anticorpos na Imuno-histoquímica
+        # Permite registrar N anticorpos e seus resultados (Positivo, Fraco, Negativo, Inconclusivo, % células)
+        # e adicionar novas reações sem fechar o laudo até a conclusão diagnóstica.
+        painel_lista = dados.get("painel_anticorpos") or []
+        conclusao_ihq = (dados.get("diagnostico_associado") or "").strip()
+        exame.painel_anticorpos_json = json.dumps(painel_lista, ensure_ascii=False)
+        if conclusao_ihq:
+            exame.diagnostico_associado = conclusao_ihq
+
+        linhas_reacoes = []
+        for item in painel_lista:
+            if item.get("anticorpo"):
+                obs_item = item.get("observacao")
+                sufixo_obs = f" ({obs_item})" if obs_item else ""
+                linhas_reacoes.append(f"- {item.get('anticorpo')}: {item.get('resultado', 'Em análise')}{sufixo_obs}")
+        texto_estruturado = (
+            f"{PARAGRAFO_PADRAO_TECNICA_IHQ}\n\n"
+            f"RESULTADO DAS REAÇÕES POR ANTICORPO ({len(linhas_reacoes)} marcador[es]):\n"
+            + ("\n".join(linhas_reacoes) or "- Nenhum anticorpo registrado.")
+            + (f"\n\nCONCLUSÃO / PERFIL IMUNOFENOTÍPICO E PREDITIVO:\n{conclusao_ihq}" if conclusao_ihq else "")
+        )
+        exame.laudo_previo_residente = texto_estruturado
+        exame.residente_responsavel = exame.residente_responsavel or operador
+        exame.data_laudo_previo = agora
+        await _registrar_movimentacao(
+            db, exame.id, exame.codigo_sap, "EXAME", "Painel de Anticorpos (Imuno-histoquímica)",
+            f"Painel de reações IHQ atualizado com {len(linhas_reacoes)} anticorpo(s) (Laudo permanece aberto para novas reações ou conclusão).",
+            perfil, operador,
+        )
+
     elif acao == "LIBERAR_EXAME":
+        # Reunião 2 (págs. 10-11): O Residente pode editar todo o laudo, mas NÃO pode liberar! Só o Staff (Patologista) libera.
+        if "RESIDENTE" in (perfil or "").upper() and "PATOLOGISTA" not in (perfil or "").upper():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Seu perfil (Residente) não é compatível para liberar o laudo oficial. "
+                       "O residente pode salvar o laudo prévio, mas apenas o Médico Patologista (Staff) pode liberar o exame.",
+            )
+
         exame.status_revisao_patologista = "APROVADO"
         exame.patologista_revisor = operador
         exame.data_liberacao = agora
@@ -1516,10 +1898,15 @@ async def registrar_acao_microscopia(dados: Dict[str, Any], db: AsyncSession) ->
                 )
                 db.add(novo_hp)
 
+        coautoria = (
+            f"Staff Patologista: {operador} | Residente do caso: {exame.residente_responsavel}"
+            if exame.residente_responsavel
+            else f"Staff Patologista: {operador}"
+        )
         await _registrar_movimentacao(
-            db, exame.id, exame.codigo_sap, "EXAME", "Liberação de Laudo (AGHU)",
-            "Laudo oficial liberado no AGHU e exame marcado como Liberado no SAP (RF038).",
-            "Médico Patologista", operador,
+            db, exame.id, exame.codigo_sap, "EXAME", "Liberação Oficial de Laudo (Staff + Residente)",
+            f"Laudo oficial liberado no AGHU e exame marcado como Liberado no SAP ({coautoria}) (RF038).",
+            "Médico Patologista (Staff)", operador,
         )
 
     elif acao == "ARQUIVAR_LAMINAS":
@@ -1670,6 +2057,8 @@ async def montar_visao_unificada_exame(exame: ExameSAP, db: AsyncSession) -> Dic
                 "codigo_cassete": c.codigo_cassete,
                 "qr_code": c.qr_code,
                 "sigla_cassete": c.sigla_cassete,
+                "quantidade_fragmentos": c.quantidade_fragmentos or "1",
+                "coloracao_especial": c.coloracao_especial,
                 "descricao_fragmentos": c.descricao_fragmentos,
                 "identidade_confirmada_macro": c.identidade_confirmada_macro,
                 "enviado_processamento": c.enviado_processamento,
@@ -1716,6 +2105,13 @@ async def montar_visao_unificada_exame(exame: ExameSAP, db: AsyncSession) -> Dic
     materiais = [f.descricao_material for f in frascos]
     ultimo_mov = movimentacoes[-1] if movimentacoes else None
 
+    painel_anticorpos = []
+    if exame.painel_anticorpos_json:
+        try:
+            painel_anticorpos = json.loads(exame.painel_anticorpos_json)
+        except Exception:
+            painel_anticorpos = []
+
     return {
         "id": exame.id,
         "codigo_sap": exame.codigo_sap,
@@ -1742,6 +2138,12 @@ async def montar_visao_unificada_exame(exame: ExameSAP, db: AsyncSession) -> Dic
         "requer_siscan": exame.requer_siscan,
         "siscan_lancado": exame.siscan_lancado,
         "exame_origem_codigo": exame.exame_origem_codigo,
+        "retirado_recepcao": exame.retirado_recepcao,
+        "retirado_por": exame.retirado_por,
+        "data_retirada": exame.data_retirada,
+        "atribuido_para": exame.atribuido_para,
+        "mascara_macroscopia": exame.mascara_macroscopia,
+        "painel_anticorpos": painel_anticorpos,
         "quantidade_amostras": len(frascos) or 1,
         "quantidade_cassetes": len(cassetes),
         "quantidade_blocos": len(blocos),

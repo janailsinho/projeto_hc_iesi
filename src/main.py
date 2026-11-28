@@ -34,6 +34,23 @@ async def lifespan(app: FastAPI):
     # Create tables for App DB (if they don't exist) - for development only, Alembic handles this in production
     async with app.state.app_db.engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Garante colunas adicionadas evolutivamente em bancos SQLite existentes
+        from sqlalchemy import text
+        novas_colunas = [
+            "ALTER TABLE sap_exames ADD COLUMN retirado_recepcao BOOLEAN DEFAULT 0 NOT NULL",
+            "ALTER TABLE sap_exames ADD COLUMN retirado_por VARCHAR",
+            "ALTER TABLE sap_exames ADD COLUMN data_retirada VARCHAR",
+            "ALTER TABLE sap_exames ADD COLUMN atribuido_para VARCHAR",
+            "ALTER TABLE sap_exames ADD COLUMN mascara_macroscopia VARCHAR",
+            "ALTER TABLE sap_exames ADD COLUMN painel_anticorpos_json TEXT",
+            "ALTER TABLE sap_cassetes ADD COLUMN quantidade_fragmentos VARCHAR DEFAULT '1'",
+            "ALTER TABLE sap_cassetes ADD COLUMN coloracao_especial VARCHAR",
+        ]
+        for sql_col in novas_colunas:
+            try:
+                await conn.execute(text(sql_col))
+            except Exception:
+                pass
     print("App SQLite tables checked/created.")
 
     yield

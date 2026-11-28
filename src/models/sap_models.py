@@ -78,10 +78,20 @@ class ExameSAP(Base):
     # Vínculo entre exames (ex: CO -> HP ou HP -> IHQ)
     exame_origem_codigo = Column(String, nullable=True, index=True)
 
-    # Macroscopia (RF014)
+    # Retirada autenticada na recepção e atribuição na bancada (Reunião 2 págs. 19-20, 23-24)
+    retirado_recepcao = Column(Boolean, default=False, nullable=False)
+    retirado_por = Column(String, nullable=True)
+    data_retirada = Column(String, nullable=True)
+    atribuido_para = Column(String, nullable=True, index=True)
+
+    # Macroscopia (RF014 + Reunião 2 págs. 25-30)
+    mascara_macroscopia = Column(String, nullable=True)
     descricao_macroscopica = Column(Text, nullable=True)
     data_macroscopia = Column(String, nullable=True)
     responsavel_macroscopia = Column(String, nullable=True)
+
+    # Painel de Anticorpos IHQ em JSON serializado (Reunião 2 págs. 35-38)
+    painel_anticorpos_json = Column(Text, nullable=True)
 
     # Microscopia / Laudo Prévio / Revisão (RF034, RF035, RF038)
     laudo_previo_residente = Column(Text, nullable=True)
@@ -150,7 +160,9 @@ class CasseteSAP(Base):
     frasco_id = Column(Integer, ForeignKey("sap_amostras_frascos.id"), nullable=False, index=True)
     codigo_cassete = Column(String, unique=True, nullable=False, index=True)  # Ex: HP-2026-001-F1-A
     qr_code = Column(String, unique=True, nullable=False, index=True)
-    sigla_cassete = Column(String, nullable=False)  # A, B, C...
+    sigla_cassete = Column(String, nullable=False)  # A, B, C ou B1, B2...
+    quantidade_fragmentos = Column(String, nullable=True, default="1")  # '1' a '10' ou 'Vários' (Reunião 2 pág. 27)
+    coloracao_especial = Column(String, nullable=True)  # Ex: 'Giemsa (GIM)', 'Perls (PEROS)', 'PAS'... (Reunião 2 pág. 33)
     descricao_fragmentos = Column(String, nullable=True)
     identidade_confirmada_macro = Column(Boolean, default=False, nullable=False)
     enviado_processamento = Column(Boolean, default=False, nullable=False)

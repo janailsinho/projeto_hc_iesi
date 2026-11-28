@@ -118,11 +118,32 @@ class IdentificarFrascoRequest(BaseModel):
     operador: Optional[str] = "macroscopista.sap"
 
 
+class ReverterRecebimentoRequest(BaseModel):
+    exame_id: Optional[int] = None
+    codigo_sap: Optional[str] = None
+    motivo_padrao: str
+    detalhe_outros: Optional[str] = None
+    setor_devolucao: Optional[str] = None
+    operador: Optional[str] = "recepcionista.sap"
+
+
+class RetiradaAtribuicaoRequest(BaseModel):
+    exame_id: int
+    login_tecnico: Optional[str] = None
+    senha_tecnico: Optional[str] = None
+    atribuido_para: Optional[str] = None
+
+
 class MacroscopiaRegistroRequest(BaseModel):
     exame_id: int
     frasco_id: int
     descricao_macroscopica: str
+    mascara_macroscopia: Optional[str] = None
+    atribuido_para: Optional[str] = None
     quantidade_cassetes: int = 1
+    quantidade_fragmentos: Optional[str] = "1"
+    coloracao_especial: Optional[str] = None
+    sigla_custom: Optional[str] = None
     descricao_fragmentos: Optional[str] = None
     confirmar_identidade_automatico: bool = True
     operador: Optional[str] = "macroscopista.sap"
@@ -152,6 +173,7 @@ class MicroscopiaRequest(BaseModel):
     acao_microscopia: str
     laudo_previo: Optional[str] = None
     diagnostico_associado: Optional[str] = None
+    painel_anticorpos: Optional[List[Dict[str, str]]] = None
     decisao: Optional[str] = None
     observacao_revisao: Optional[str] = None
     tipo_pedido: Optional[str] = None
@@ -237,6 +259,74 @@ async def receber_solicitacao(
 async def obter_motivos_rejeicao() -> Dict[str, List[str]]:
     """Retorna a lista padronizada de motivos de não conformidade/rejeição do HC-UFPE."""
     return {"motivos": sap_controller.MOTIVOS_REJEICAO_PADRAO}
+
+
+@router.get("/catalogos-laboratorio")
+async def obter_catalogos_laboratorio() -> Dict[str, Any]:
+    """
+    Retorna os catálogos validados na Reunião 2 com o HC-UFPE:
+    - Máscaras padronizadas de Macroscopia
+    - Lista fechada de Colorações Especiais (que geram 1 lâmina HE + 1 Especial)
+    - Catálogo de Anticorpos Imuno-histoquímicos + Parágrafo Padrão da Técnica
+    - Equipe da Macroscopia (3 Técnicos + 6 Residentes = 9 profissionais)
+    - Opções de Quantidade de Fragmentos por Cassete (1 a 10 ou Vários)
+    """
+    return {
+        "mascaras_macroscopia": sap_controller.MASCARAS_MACROSCOPIA_PADRAO,
+        "coloracoes_especiais": sap_controller.COLORACOES_ESPECIAIS_PADRAO,
+        "anticorpos_ihq": sap_controller.ANTICORPOS_IHQ_PADRAO,
+        "paragrafo_padrao_ihq": sap_controller.PARAGRAFO_PADRAO_TECNICA_IHQ,
+        "equipe_macroscopia": sap_controller.EQUIPE_MACROSCOPIA_PADRAO,
+        "opcoes_fragmentos": sap_controller.OPCOES_FRAGMENTOS_CASSETE,
+    }
+
+
+@router.post("/reverter-recebimento")
+async def reverter_recebimento_endpoint(
+    dados: ReverterRecebimentoRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_app_db_session),
+) -> Dict[str, Any]:
+    """
+    Reunião 2 (págs. 14-18): Cancela o recebimento na recepção (antes de salvar a Macroscopia),
+    volta a solicitação para 'Aguardando Recebimento (Coletado)' e emite o Termo de Devolução.
+    """
+    res = await sap_controller.reverter_recebimento_recepcao(dados.model_dump(), db)
+    await registrar_auditoria(
+        db=db,
+        usuario=dados.operador or "recepcionista.sap",
+        categoria="NEGOCIO_CLINICO",
+        acao="REVERTER_RECEBIMENTO_RECEPCAO",
+        recurso=f"exame:{dados.codigo_sap or dados.exame_id}",
+        dados_anteriores={"status": "RECEBIDO_NA_TRIAGEM"},
+        dados_novos=res["termo_devolucao"],
+        ip_origem=request.client.host if request.client else None,
+    )
+    return res
+
+
+@router.post("/macroscopia/retirada-atribuicao")
+async def retirada_e_atribuicao_macro_endpoint(
+    dados: RetiradaAtribuicaoRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_app_db_session),
+) -> Dict[str, Any]:
+    """
+    Reunião 2 (págs. 19-20 e 23-24): Autentica a retirada física na recepção com login/senha do
+    técnico/residente e atribui o responsável pela Macroscopia entre os 9 membros da equipe.
+    """
+    visao = await sap_controller.autenticar_retirada_e_atribuir_macro(dados.model_dump(), db)
+    await registrar_auditoria(
+        db=db,
+        usuario=dados.login_tecnico or dados.atribuido_para or "macroscopista",
+        categoria="NEGOCIO_CLINICO",
+        acao="AUTENTICAR_RETIRADA_ATRIBUICAO_MACRO",
+        recurso=f"exame:{visao['codigo_sap']}",
+        dados_anteriores=None,
+        dados_novos={"retirado_por": visao["retirado_por"], "atribuido_para": visao["atribuido_para"]},
+        ip_origem=request.client.host if request.client else None,
+    )
+    return {"mensagem": "Retirada autenticada e atribuição registrada com sucesso!", "exame": visao}
 
 
 @router.post("/rejeicoes")
