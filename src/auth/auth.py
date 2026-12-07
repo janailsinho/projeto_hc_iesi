@@ -35,25 +35,68 @@ class AuthProviderInterface(ABC):
         pass
 
 class MockAuthProvider(AuthProviderInterface):
-    """Provedor de autenticação mock para desenvolvimento offline."""
+    """Provedor de autenticação mock para desenvolvimento offline e demonstração por perfil RBAC."""
     def authenticate_user(self, username, password) -> dict:
         print("--- Using Mock Authentication ---")
-        if username == "admin" and password == "admin":
-            print(f"Authentication successful for mock user: {username}")
-            # O nome do grupo que o frontend usa para identificar administradores
-            admin_group = "GLO-SEC-HCPE-SETISD"
-            return {
-                "username": "admin",
-                "displayName": ["Mock Admin"],
-                "groups": [admin_group, "Users"],
-                "email": "admin@mock.com"
-            }
-        else:
-            print(f"Authentication failed for mock user: {username}")
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, 
-                detail="Invalid mock credentials"
-            )
+        clean_user = (username or "").strip().lower()
+        mock_accounts = {
+            "admin": (
+                "admin",
+                {
+                    "username": "admin",
+                    "displayName": ["Mock Admin"],
+                    "groups": ["GLO-SEC-HCPE-SETISD", "PATOLOGISTA", "RECEPCAO_SAP", "TECNICO_LAB", "Users"],
+                    "email": "admin@mock.com",
+                },
+            ),
+            "recepcao": (
+                "123456",
+                {
+                    "username": "recepcao",
+                    "displayName": ["Jaqueline (Recepção SAP)"],
+                    "groups": ["RECEPCAO_SAP", "Users"],
+                    "email": "recepcao.sap@ebserh.gov.br",
+                },
+            ),
+            "tecnico": (
+                "123456",
+                {
+                    "username": "tecnico",
+                    "displayName": ["Carlos Técnico (Macro/Proc SAP)"],
+                    "groups": ["TECNICO_LAB", "MACROSCOPISTA", "Users"],
+                    "email": "tecnico.sap@ebserh.gov.br",
+                },
+            ),
+            "residente": (
+                "123456",
+                {
+                    "username": "residente",
+                    "displayName": ["Dra. Mariana (Residente Patologia)"],
+                    "groups": ["RESIDENTE", "MACROSCOPISTA", "Users"],
+                    "email": "residente.sap@ebserh.gov.br",
+                },
+            ),
+            "patologista": (
+                "123456",
+                {
+                    "username": "patologista",
+                    "displayName": ["Dra. Silvana (Patologista Staff)"],
+                    "groups": ["PATOLOGISTA", "Users"],
+                    "email": "patologista.sap@ebserh.gov.br",
+                },
+            ),
+        }
+
+        conta = mock_accounts.get(clean_user)
+        if conta and password == conta[0]:
+            print(f"Authentication successful for mock user: {clean_user}")
+            return conta[1]
+
+        print(f"Authentication failed for mock user: {username}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciais inválidas. Verifique seu login e senha corporativos.",
+        )
 
     def search_user(self, username: str) -> dict:
         """Busca simulada de usuário no AD para desenvolvimento/teste."""

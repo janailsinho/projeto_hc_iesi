@@ -24,6 +24,23 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value?.groups?.includes(ADMIN_GROUP) || false;
   });
 
+  const perfilSap = computed(() => {
+    const groups = user.value?.groups || [];
+    if (groups.includes("GLO-SEC-HCPE-SETISD")) return "Administrador";
+    if (groups.includes("PATOLOGISTA")) return "Médico Patologista";
+    if (groups.includes("RESIDENTE")) return "Residente";
+    if (groups.includes("TECNICO_LAB") || groups.includes("MACROSCOPISTA")) return "Técnico de Laboratório";
+    if (groups.includes("RECEPCAO_SAP")) return "Recepcionista";
+    return "Visitante (Modo Demo)";
+  });
+
+  const nomeExibicao = computed(() => {
+    const dn = user.value?.displayName;
+    if (Array.isArray(dn) && dn.length > 0) return dn[0];
+    if (typeof dn === 'string' && dn) return dn;
+    return user.value?.username || 'Modo Demonstração';
+  });
+
   function setToken(token: string) {
     accessToken.value = token;
     localStorage.setItem('accessToken', token);
@@ -104,7 +121,9 @@ export const useAuthStore = defineStore('auth', () => {
     accessToken, 
     user, 
     isAuthenticated, 
-    isAdmin, 
+    isAdmin,
+    perfilSap,
+    nomeExibicao,
     login, 
     logout,
     setToken,

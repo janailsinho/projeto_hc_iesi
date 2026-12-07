@@ -39,10 +39,34 @@
             <template #icon>
               <ArrowRightOnRectangleIcon class="h-5 w-5" />
             </template>
-            Entrar
+            {{ loading ? 'Autenticando...' : 'Entrar' }}
           </Button>
         </div>
       </form>
+
+      <!-- Acesso Rápido por Perfil RBAC (Demonstração HC-UFPE) -->
+      <div class="mt-5 pt-4 border-t border-slate-200">
+        <p class="text-[11px] font-bold uppercase text-slate-500 mb-2 text-center">
+          Contas de Demonstração por Perfil RBAC (1 Clique)
+        </p>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button type="button" @click="entrarComPerfil('recepcao', '123456')" class="px-2 py-1.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold border border-blue-200">
+            🧾 Recepcionista
+          </button>
+          <button type="button" @click="entrarComPerfil('tecnico', '123456')" class="px-2 py-1.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold border border-amber-200">
+            🧪 Técnico Lab
+          </button>
+          <button type="button" @click="entrarComPerfil('residente', '123456')" class="px-2 py-1.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-900 font-semibold border border-purple-200">
+            🩺 Residente (Sem Liberar)
+          </button>
+          <button type="button" @click="entrarComPerfil('patologista', '123456')" class="px-2 py-1.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold border border-emerald-200">
+            ✅ Patologista (Staff)
+          </button>
+          <button type="button" @click="entrarComPerfil('admin', 'admin')" class="col-span-2 px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-900 text-white font-semibold">
+            🔐 Administrador (Acesso Total + Configs AD/RBAC)
+          </button>
+        </div>
+      </div>
     </Card>
     <div v-if="error" class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
       <strong class="font-bold">Erro: </strong>
@@ -89,19 +113,24 @@ const clearForm = () => {
   error.value = '';
 };
 
+const entrarComPerfil = async (u: string, p: string) => {
+  username.value = u;
+  password.value = p;
+  await handleLogin();
+};
+
 const handleLogin = async () => {
+  if (!username.value.trim() || !password.value) {
+    error.value = 'Informe seu usuário e senha corporativos.';
+    return;
+  }
   loading.value = true;
   error.value = '';
   try {
-    // Tenta o login normal, mas se falhar, força o bypass para a apresentação
-    await authStore.login(username.value, password.value, rememberMe.value).catch(() => {
-      localStorage.setItem('access_token', 'mock_token_apresentacao');
-    });
+    await authStore.login(username.value.trim(), password.value, rememberMe.value);
     await router.push('/sap');
   } catch (e: any) {
-    // Fallback absoluto de segurança para a apresentação
-    localStorage.setItem('access_token', 'mock_token_apresentacao');
-    await router.push('/sap');
+    error.value = e?.response?.data?.detail || 'Credenciais inválidas. Verifique seu usuário e senha.';
   } finally {
     loading.value = false;
   }

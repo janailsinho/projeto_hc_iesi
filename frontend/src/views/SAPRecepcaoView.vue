@@ -15,7 +15,11 @@
         <!-- Simulador de Perfil de Acesso (RBAC - RF002) -->
         <div class="bg-slate-100 px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-2">
           <span class="text-xs font-bold uppercase text-slate-500">Perfil Ativo:</span>
-          <select v-model="perfilAtivo" class="bg-transparent text-xs font-bold text-blue-900 focus:outline-none cursor-pointer">
+          <select
+            v-model="perfilAtivo"
+            :disabled="authStore.isAuthenticated && !authStore.isAdmin"
+            class="bg-transparent text-xs font-bold text-blue-900 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-75"
+          >
             <option value="Recepcionista">Recepcionista (Triagem)</option>
             <option value="Macroscopista">Macroscopista</option>
             <option value="Técnico de Laboratório">Técnico de Laboratório</option>
@@ -718,10 +722,16 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
+import { useAuthStore } from '../stores/auth'
 
 const route = useRoute()
+const authStore = useAuthStore()
 const abaAtiva = ref<'HC' | 'SUS' | 'REJEICOES'>('HC')
-const perfilAtivo = ref<string>('Recepcionista')
+const perfilAtivo = ref<string>(
+  authStore.isAuthenticated && !authStore.isAdmin && authStore.perfilSap !== 'Visitante (Modo Demo)'
+    ? authStore.perfilSap
+    : 'Recepcionista'
+)
 const inputCodigoSolicitacao = ref<string>('')
 const solicitacaoEncontrada = ref<any>(null)
 const amostrasMarcadas = ref<string[]>([])

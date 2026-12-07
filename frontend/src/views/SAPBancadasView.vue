@@ -15,7 +15,11 @@
         <!-- Simulador RBAC (RF002 + Reunião 2 págs. 9-11: Residente faz Macro e Micro, mas só Patologista Staff libera) -->
         <div class="bg-slate-100 px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-2">
           <span class="text-xs font-bold uppercase text-slate-500">Perfil Logado:</span>
-          <select v-model="perfilAtivo" class="bg-transparent text-xs font-bold text-blue-900 focus:outline-none cursor-pointer">
+          <select
+            v-model="perfilAtivo"
+            :disabled="authStore.isAuthenticated && !authStore.isAdmin"
+            class="bg-transparent text-xs font-bold text-blue-900 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-75"
+          >
             <option value="Macroscopista">Macroscopista (Técnico)</option>
             <option value="Técnico de Laboratório">Técnico de Laboratório (Histotécnico)</option>
             <option value="Residente">Residente (Macro Complexa & Laudo Prévio)</option>
@@ -25,9 +29,10 @@
 
         <input
           v-model="operadorLogado"
+          :disabled="authStore.isAuthenticated && !authStore.isAdmin"
           type="text"
           placeholder="Operador (ex: daniel.mina)"
-          class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white w-40 font-semibold"
+          class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white w-40 font-semibold disabled:bg-slate-100"
         />
       </div>
     </header>
@@ -943,10 +948,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import api from '../services/api'
+import { useAuthStore } from '../stores/auth'
 
+const authStore = useAuthStore()
 const abaSetor = ref<'MACRO' | 'PROC' | 'MICRO'>('MACRO')
-const perfilAtivo = ref('Médico Patologista')
-const operadorLogado = ref('dra.jaque.staff')
+const perfilAtivo = ref(
+  authStore.isAuthenticated && !authStore.isAdmin && authStore.perfilSap !== 'Visitante (Modo Demo)'
+    ? authStore.perfilSap
+    : 'Médico Patologista'
+)
+const operadorLogado = ref(
+  authStore.isAuthenticated && authStore.user?.username
+    ? authStore.user.username
+    : 'dra.jaque.staff'
+)
 const codigoBipado = ref('')
 const filtroProfissional = ref('')
 const filaRecebidos = ref<any[]>([])
