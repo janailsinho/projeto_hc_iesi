@@ -43,19 +43,19 @@
         @click="abaSetor = 'MACRO'"
         :class="abaSetor === 'MACRO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔪 1.3 Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
+        🔪 Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
       </button>
       <button
         @click="abaSetor = 'PROC'"
         :class="abaSetor === 'PROC' ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🧪 1.4 Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
+        🧪 Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
       </button>
       <button
-        @click="abaSetor = 'MICRO'"
+        @click="abaSetor === 'MICRO'"
         :class="abaSetor === 'MICRO' ? 'bg-purple-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔬 1.5 Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
+        🔬 Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
       </button>
     </div>
 
@@ -222,7 +222,7 @@
         <div v-if="abaSetor === 'MACRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
           <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-blue-900">1.3 Bancada de Macroscopia (Técnicos: Biópsias Simples | Residentes: Peças Oncológicas)</h2>
+              <h2 class="text-base font-extrabold text-blue-900">Bancada de Macroscopia (Técnicos: Biópsias Simples | Residentes: Peças Oncológicas)</h2>
               <p class="text-slate-500">
                 Máscaras padronizadas, letras sequenciais automáticas entre amostras (A, B → C) ou subdivisões (B1, B2), fragmentos (1–10 ou Vários) e coloração especial
               </p>
@@ -232,7 +232,7 @@
           <div class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="font-bold text-slate-700 block mb-1">1. Selecionar Amostra / Frasco Físico (RF013):</label>
+                <label class="font-bold text-slate-700 block mb-1">1. Selecionar Amostra / Frasco Físico:</label>
                 <select v-model="formMacro.frasco_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
                   <option v-for="f in exameAtivo.arvore_subprodutos" :key="f.id" :value="f.id">
                     Amostra #{{ f.numero_amostra }} — {{ f.descricao_material }} ({{ f.cassetes?.length || 0 }} cassete[s])
@@ -241,7 +241,7 @@
               </div>
 
               <div>
-                <label class="font-bold text-slate-700 block mb-1">2. Selecionar Máscara Padronizada de Laudo Macroscópico (Reunião 2 pág. 29):</label>
+                <label class="font-bold text-slate-700 block mb-1">2. Selecionar Máscara Padronizada de Laudo Macroscópico:</label>
                 <div class="flex gap-1.5">
                   <select
                     v-model="formMacro.mascara_selecionada"
@@ -278,7 +278,7 @@
 
             <!-- Configuração dos Cassetes Gerados para a Amostra -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">4. Especificação dos Cassetes da Amostra (Reunião 2 págs. 27–35)</h3>
+              <h3 class="font-bold text-slate-800">4. Especificação dos Cassetes da Amostra</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="font-bold text-slate-700 block mb-1">Nº de Cassetes desta Amostra:</label>
@@ -331,25 +331,25 @@
               <button
                 @click="salvarMacroscopiaGerarCassetes"
                 class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
-                🗂️ 1. Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR (RF014–RF016)
+                🗂️ 1. Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR
               </button>
 
               <button
                 @click="confirmarEnviarCassetesProcessamento"
                 :disabled="!exameAtivo.quantidade_cassetes"
                 class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition disabled:opacity-50">
-                ✅ 2. Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico (RF017–RF018)
+                ✅ 2. Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico
               </button>
             </div>
           </div>
         </div>
 
         <!-- =============================================================== -->
-        <!-- BANCADA 1.4: PROCESSAMENTO TÉCNICO (Reunião 2 págs. 30-35)      -->
+        <!-- BANCADA: PROCESSAMENTO TÉCNICO                                  -->
         <!-- =============================================================== -->
         <div v-if="abaSetor === 'PROC'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
           <div class="border-b pb-3">
-            <h2 class="text-base font-extrabold text-indigo-900">1.4 Bancada de Processamento Técnico (Visão Direta de Cassetes e Colorações)</h2>
+            <h2 class="text-base font-extrabold text-indigo-900">Bancada de Processamento Técnico (Visão Direta de Cassetes e Colorações)</h2>
             <p class="text-slate-500">
               O técnico visualiza diretamente os cassetes gerados na Macroscopia. Regra padrão: <strong>1 Cassete = 1 Bloco = 1 Lâmina HE</strong> (+ 1 Lâmina Extra automática quando há Coloração Especial como Giemsa/GIM ou Perls/PEROS)
             </p>
@@ -400,7 +400,7 @@
 
           <!-- Alerta de Pedidos de IHQ / Complementos vindos da Microscopia (RF032) -->
           <div v-if="exameAtivo.complementos && exameAtivo.complementos.length" class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg space-y-1.5">
-            <p class="font-bold text-amber-900">🔔 Pedidos de Imuno-histoquímica / Novos Cortes Originados na Microscopia (RF032):</p>
+            <p class="font-bold text-amber-900">🔔 Pedidos de Imuno-histoquímica / Novos Cortes Originados na Microscopia:</p>
             <div v-for="comp in exameAtivo.complementos" :key="comp.id" class="text-amber-950 border-t border-amber-200 pt-1">
               <strong>{{ comp.tipo_pedido }}</strong> (Marcadores: {{ comp.marcadores || 'N/A' }}) — {{ comp.justificativa }}
               • Status: <span class="font-bold">{{ comp.status_pedido }}</span>
@@ -450,24 +450,24 @@
             <button
               @click="executarProcessamento('ENVIAR_MICROSCOPIA')"
               class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition">
-              🔬 5. Confirmar Identidade das Lâminas e Enviar para Microscopia (RF028, RF030)
+              🔬 5. Confirmar Identidade das Lâminas e Enviar para Microscopia
             </button>
 
             <button
               @click="executarProcessamento('ARQUIVAR_BLOCOS')"
               class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition">
-              🗄️ 6. Confirmar Identidade e Arquivar Blocos de Parafina (RF029, RF031)
+              🗄️ 6. Confirmar Identidade e Arquivar Blocos de Parafina
             </button>
           </div>
         </div>
 
         <!-- =============================================================== -->
-        <!-- BANCADA 1.5: MICROSCOPIA, PAINEL IHQ E LAUDOS (Reunião 2 pág.35)-->
+        <!-- BANCADA: MICROSCOPIA, PAINEL IHQ E LAUDOS                       -->
         <!-- =============================================================== -->
         <div v-if="abaSetor === 'MICRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
           <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-purple-900">1.5 Microscopia, Quebra-Cabeça de Anticorpos (IHQ) e Liberação Staff</h2>
+              <h2 class="text-base font-extrabold text-purple-900">Microscopia, Quebra-Cabeça de Anticorpos (IHQ) e Liberação Staff</h2>
               <p class="text-slate-500">
                 O Residente digita/edita o laudo prévio; a liberação final só é permitida ao <strong>Médico Patologista (Staff)</strong>, registrando o nome de ambos
               </p>
@@ -475,7 +475,7 @@
             <button
               @click="executarMicroscopia('IDENTIFICAR_LAMINA')"
               class="bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-3 py-1.5 rounded-lg border border-purple-300">
-              🔍 Confirmar Identificação da Lâmina no Microscópio (RF033)
+              🔍 Confirmar Identificação da Lâmina no Microscópio
             </button>
           </div>
 
@@ -613,7 +613,7 @@
           <!-- Bloco do Residente / Staff: Elaboração de Laudo Prévio (RF034) -->
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
             <div class="flex flex-wrap justify-between items-center">
-              <h3 class="font-bold text-slate-800">1. Elaboração / Edição do Laudo Prévio (Residente & Staff — RF034)</h3>
+              <h3 class="font-bold text-slate-800">1. Elaboração / Edição do Laudo Prévio (Residente & Staff)</h3>
               <span class="text-[11px] text-slate-500">
                 Residente do caso: <strong>{{ exameAtivo.residente_responsavel || 'Não registrado' }}</strong> •
                 Staff Revisor: <strong>{{ exameAtivo.patologista_revisor || 'Aguardando Staff' }}</strong>
@@ -621,7 +621,7 @@
             </div>
             <div class="grid grid-cols-1 gap-3">
               <div>
-                <label class="font-semibold block mb-1">Conclusão Diagnóstica / Perfil Preditivo-Prognóstico (RF048):</label>
+                <label class="font-semibold block mb-1">Conclusão Diagnóstica / Perfil Preditivo-Prognóstico:</label>
                 <input
                   v-model="formMicro.diagnostico_associado"
                   type="text"
@@ -649,7 +649,7 @@
           <!-- Bloco do Médico Patologista: Revisão, Complementos/IHQ e Liberação -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">2. Revisão da Preceptoria / Staff (RF035)</h3>
+              <h3 class="font-bold text-slate-800">2. Revisão da Preceptoria / Staff</h3>
               <input
                 v-model="formMicro.observacao_revisao"
                 type="text"
@@ -671,7 +671,7 @@
             </div>
 
             <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
-              <h3 class="font-bold text-amber-950">3. Solicitar Mais Reações IHQ ou Novos Cortes (RF036, RF037)</h3>
+              <h3 class="font-bold text-amber-950">3. Solicitar Mais Reações IHQ ou Novos Cortes</h3>
               <select v-model="formMicro.tipo_pedido" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="IHQ">IHQ — Solicitar Imuno-histoquímica (90% pedida pelo Patologista)</option>
                 <option value="NOVO_CORTE">Novo Corte / Mais Reações no Mesmo Bloco</option>
@@ -697,7 +697,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-bold text-emerald-950">
-                  4. Liberação Oficial pelo Staff (Patologista) — HP e IHQ Independentes (Reunião 2 págs. 10–11 e 39)
+                  4. Liberação Oficial pelo Staff (Patologista) — HP e IHQ Independentes
                 </h3>
                 <p class="text-[11px] text-emerald-800">
                   O laudo sai com o nome do <strong>Staff Patologista</strong> e do <strong>Residente</strong> que atuou no caso. O Histopatológico e a Imuno-histoquímica podem ser liberados de forma independente.
@@ -724,7 +724,7 @@
                 <button
                   @click="executarMicroscopia('ARQUIVAR_LAMINAS')"
                   class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">
-                  🗄️ Arquivar Lâminas (RF039)
+                  🗄️ Arquivar Lâminas
                 </button>
                 <button
                   v-if="exameAtivo.requer_siscan && !exameAtivo.siscan_lancado"
@@ -892,7 +892,7 @@
     <!-- MODAL DE CONFIRMAÇÃO EXPLÍCITA DE LIBERAÇÃO PELO STAFF (RNF009 + Reunião 2 págs. 10-11) -->
     <div v-if="modalConfirmarLiberacao && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-        <h3 class="text-base font-extrabold text-emerald-900">⚠️ Confirmação de Liberação pelo Staff (RNF009)</h3>
+        <h3 class="text-base font-extrabold text-emerald-900">⚠️ Confirmação de Liberação pelo Staff</h3>
         <p class="text-slate-700 leading-relaxed">
           Você confirma, como <strong>Médico Patologista (Staff: {{ operadorLogado }})</strong>, a revisão e liberação oficial do exame <strong>{{ exameAtivo.codigo_sap }}</strong> (Residente associado: <strong>{{ exameAtivo.residente_responsavel || 'N/A' }}</strong>)?
         </p>

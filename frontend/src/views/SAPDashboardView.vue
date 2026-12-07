@@ -66,10 +66,10 @@
       </div>
       <button
         type="button"
-        @click="filtroTipo = 'CO'; carregarDados()"
+        @click="filtroTipo = filtroTipo === 'CO' ? '' : 'CO'; carregarDados()"
         class="bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow shrink-0"
       >
-        Ver Apenas Congelações (CO)
+        {{ filtroTipo === 'CO' ? '↩️ Mostrar Todos os Exames' : 'Ver Apenas Congelações (CO)' }}
       </button>
     </div>
 
@@ -439,7 +439,7 @@
 
           <!-- Trilha de Auditoria e Movimentações -->
           <div>
-            <h4 class="font-bold text-slate-700 text-sm mb-2">📜 Trilha de Auditoria e Histórico de Movimentação (RF040)</h4>
+            <h4 class="font-bold text-slate-700 text-sm mb-2">📜 Trilha de Auditoria e Histórico de Movimentação</h4>
             <div class="space-y-2">
               <div v-for="(log, idx) in exameSelecionado.historico" :key="idx" class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded text-xs">
                 <div class="flex justify-between font-semibold text-blue-900 mb-1">

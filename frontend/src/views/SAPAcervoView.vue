@@ -7,7 +7,7 @@
           Rastreabilidade QR Code, Acervo Científico e Impressoras Térmicas
         </h1>
         <p class="text-sm text-slate-600 mt-1">
-          Visão Unificada em tempo real (RF040–RF043), Pesquisa Científica com Exportação CSV (RF044–RF050) e Estações Zebra/Argox (RF054–RF055)
+          Visão Unificada em tempo real, Pesquisa Científica com Exportação CSV e Estações Zebra/Argox
         </p>
       </div>
     </header>
@@ -18,19 +18,19 @@
         @click="aba = 'ACERVO'"
         :class="aba === 'ACERVO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔎 1.7 Busca e Pesquisa no Acervo Científico (RF044–RF050)
+        🔎 Busca e Pesquisa no Acervo Científico
       </button>
       <button
         @click="aba = 'RASTREIO'"
         :class="aba === 'RASTREIO' ? 'bg-indigo-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        📡 1.6 Visão Unificada por Leitura de QR Code (RF040–RF043)
+        📡 Visão Unificada por Leitura de QR Code
       </button>
       <button
         @click="aba = 'IMPRESSORAS'; carregarImpressoras()"
         :class="aba === 'IMPRESSORAS' ? 'bg-slate-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🖨️ 1.9 Configuração de Impressoras Térmicas Zebra/Argox (RF054–RF055)
+        🖨️ Configuração de Impressoras Térmicas Zebra/Argox
       </button>
     </div>
 
@@ -52,22 +52,22 @@
               type="button"
               @click="exportarCSV"
               class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow">
-              📥 Exportar Resultados CSV para Pesquisa Científica (RF050)
+              📥 Exportar Resultados CSV para Pesquisa Científica
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Nº Solicitação / Código SAP (RF044):</label>
-            <input v-model="filtros.numero_solicitacao" type="text" placeholder="Ex: 1479367 ou HP-2026-001" class="w-full border rounded-lg px-3 py-2" />
+            <label class="font-bold text-slate-700 block mb-1">Nº Solicitação / Código SAP:</label>
+            <input v-model="filtros.numero_solicitacao" type="text" placeholder="Ex: 1479367 ou HP-001/2026" class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Paciente: Nome, CPF, CNS ou Prontuário (RF045):</label>
+            <label class="font-bold text-slate-700 block mb-1">Paciente: Nome, CPF, CNS ou Prontuário:</label>
             <input v-model="filtros.paciente" type="text" placeholder="Ex: 17450396 ou L.C.B.S." class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Tipo de Peça Patológica (RF047):</label>
+            <label class="font-bold text-slate-700 block mb-1">Tipo de Peça Patológica:</label>
             <input v-model="filtros.tipo_peca" type="text" placeholder="Ex: Mama, Próstata, Colo Uterino, Parótida..." class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
@@ -83,15 +83,15 @@
           </div>
 
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Diagnóstico Associado / Clínica (RF048):</label>
+            <label class="font-bold text-slate-700 block mb-1">Diagnóstico Associado / Clínica:</label>
             <input v-model="filtros.diagnostico" type="text" placeholder="Ex: Neoplasia, Carcinoma, Adenocarcinoma..." class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Marcador IHQ / Complemento (RF049):</label>
+            <label class="font-bold text-slate-700 block mb-1">Marcador IHQ / Complemento:</label>
             <input v-model="filtros.marcador_complemento" type="text" placeholder="Ex: IHQ, Ki-67, HER2, RE, RP, CD20..." class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Tipo de Período (RF046):</label>
+            <label class="font-bold text-slate-700 block mb-1">Tipo de Período:</label>
             <select v-model="filtros.tipo_data" class="w-full border rounded-lg px-3 py-2 bg-white">
               <option value="solicitacao">Data da Solicitação</option>
               <option value="recebimento">Data de Recebimento</option>
@@ -240,7 +240,7 @@
         </div>
 
         <div>
-          <h3 class="font-bold text-slate-800 text-sm mb-2">📜 Histórico Completo de Movimentação (RF040)</h3>
+          <h3 class="font-bold text-slate-800 text-sm mb-2">📜 Histórico Completo de Movimentação</h3>
           <div class="space-y-2">
             <div v-for="(h, i) in exameRastreado.historico" :key="i" class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded">
               <div class="flex justify-between font-bold text-blue-900">

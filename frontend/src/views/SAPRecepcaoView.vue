@@ -38,28 +38,28 @@
 
     <!-- Alerta RBAC (RF002) -->
     <div v-if="perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista'" class="p-4 bg-rose-50 border-l-4 border-rose-600 text-rose-900 rounded-lg text-sm shadow-sm">
-      ⚠️ <strong>Controle de Acesso por Perfil (RBAC - RF002):</strong> O perfil <strong>{{ perfilAtivo }}</strong> possui acesso somente leitura na Triagem. Altere para <strong>Recepcionista</strong> para registrar recebimentos ou rejeições.
+      ⚠️ <strong>Controle de Acesso por Perfil (RBAC):</strong> O perfil <strong>{{ perfilAtivo }}</strong> possui acesso somente leitura na Triagem. Altere para <strong>Recepcionista</strong> para registrar recebimentos ou rejeições.
     </div>
 
-    <!-- Abas de Fluxo da Recepção (RF005: Identificação da Origem HC vs SUS + Devoluções) -->
+    <!-- Abas de Fluxo da Recepção -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
       <button
         @click="abaAtiva = 'HC'"
         :class="abaAtiva === 'HC' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🏥 1. Peça Interna HC-UFPE (Importação AGHU / Bipador)
+        🏥 Peça Interna HC-UFPE (Importação AGHU / Bipador)
       </button>
       <button
         @click="abaAtiva = 'SUS'"
         :class="abaAtiva === 'SUS' ? 'bg-emerald-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🚑 2. Peça Externa SUS / Prefeituras (Cadastro CNS/CPF)
+        🚑 Peça Externa SUS / Prefeituras (Cadastro CNS/CPF)
       </button>
       <button
         @click="abaAtiva = 'REJEICOES'; carregarRejeicoes()"
         :class="abaAtiva === 'REJEICOES' ? 'bg-rose-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        📋 3. Relação de Amostras Rejeitadas / Devolvidas ({{ listaRejeicoes.filter(r => !r.superada).length }})
+        📋 Relação de Amostras Rejeitadas / Devolvidas ({{ listaRejeicoes.filter(r => !r.superada).length }})
       </button>
     </div>
 
@@ -340,7 +340,7 @@
           <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4 text-xs">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Condição / Destino Após Triagem (RF012):</label>
+                <label class="block font-bold text-slate-700 mb-1">Condição / Destino Após Triagem:</label>
                 <select v-model="estagioEntrada" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
                   <option value="Peça a Fresco / Formol (Para Macroscopia)">Peça em Formol / Fresco → Enviar para Macroscopia</option>
                   <option value="Bloco de Parafina Externo (Para Recorte/IHQ)">Bloco de Parafina → Enviar para Processamento Técnico</option>
@@ -416,7 +416,7 @@
     <div v-if="abaAtiva === 'SUS'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <h2 class="text-base font-bold text-slate-800 border-b pb-2">
-          1. Identificação / Cadastro do Paciente SUS (CNS ou CPF — RF006)
+          1. Identificação / Cadastro do Paciente SUS (CNS ou CPF)
         </h2>
         <p class="text-slate-500">
           O sistema verifica automaticamente se já existe registro pelo CPF ou CNS antes de criar um novo.
@@ -448,7 +448,7 @@
 
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <h2 class="text-base font-bold text-slate-800 border-b pb-2">
-          2. Dados da Peça Externa SUS e Geração de Protocolo SAP (RF009, RF010)
+          2. Dados da Peça Externa SUS e Geração de Protocolo SAP
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>

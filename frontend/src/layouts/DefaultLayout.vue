@@ -123,7 +123,7 @@
             🔐 {{ authStore.perfilSap }}
           </span>
           <span class="hidden xl:inline-block text-xs text-slate-500">
-            Sessão ativa (Inatividade máx: {{ minutosInatividadeMax }} min — RF004)
+            Sessão ativa (Inatividade máx: {{ minutosInatividadeMax }} min)
           </span>
           <div class="relative">
             <button
@@ -153,7 +153,7 @@
                 @click="logout"
                 class="w-full text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 p-2 rounded-lg transition"
               >
-                Trocar Usuário / Sair (RF003)
+                Trocar Usuário / Sair
               </button>
             </div>
           </div>
