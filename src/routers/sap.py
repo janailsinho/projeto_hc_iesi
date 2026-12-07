@@ -171,6 +171,8 @@ class ProcessamentoTecnicoRequest(BaseModel):
 class MicroscopiaRequest(BaseModel):
     exame_id: int
     acao_microscopia: str
+    frasco_id: Optional[int] = None
+    descricao_macroscopica: Optional[str] = None
     laudo_previo: Optional[str] = None
     diagnostico_associado: Optional[str] = None
     painel_anticorpos: Optional[List[Dict[str, str]]] = None
@@ -223,7 +225,7 @@ async def listar_exames_geral(
     )
 
 
-@router.get("/solicitacao/{codigo_solicitacao}")
+@router.get("/solicitacao/{codigo_solicitacao:path}")
 async def consultar_solicitacao(
     codigo_solicitacao: str,
     provider: SapCsvProvider = Depends(get_sap_provider),
@@ -494,7 +496,7 @@ async def executar_microscopia_endpoint(
 
 # --- Endpoints: Visão Unificada, Rastreabilidade e Acervo Científico (RF040 a RF050) ---
 
-@router.get("/rastreabilidade/{termo}")
+@router.get("/rastreabilidade/{termo:path}")
 async def rastreabilidade_unificada_endpoint(
     termo: str,
     provider: SapCsvProvider = Depends(get_sap_provider),

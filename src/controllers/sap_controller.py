@@ -73,6 +73,7 @@ MAPA_SIGLAS: Dict[str, Tuple[str, str, str]] = {
 
 # Lista padronizada de motivos de rejeição/não conformidade validada na reunião com o HC (págs. 6-9 e Reunião 2 pág. 13-18)
 MOTIVOS_REJEICAO_PADRAO: List[str] = [
+    "Faltou uma amostra (quantidade incompleta de frascos)",
     "Quantidade de frascos divergente da solicitação",
     "Amostra sem formol / fixador inadequado",
     "Frasco derramado, quebrado ou violado",
@@ -297,14 +298,14 @@ async def _registrar_movimentacao(
 
 
 async def _gerar_proximo_codigo_sap(db: AsyncSession, prefixo: str) -> str:
-    """Gera código único sequencial anual por prefixo, ex: HP-2026-001, CO-2026-001 (RF009, RNF011)."""
+    """Gera código único sequencial anual no padrão oficial do HC-UFPE: HP-001/2026, CO-001/2026 (RF009, RNF011)."""
     ano = datetime.now().year
-    padrao = f"{prefixo}-{ano}-%"
+    padrao = f"{prefixo}-%/{ano}"
     stmt = select(func.count(ExameSAP.id)).where(ExameSAP.codigo_sap.like(padrao))
     total = (await db.execute(stmt)).scalar() or 0
     seq = total + 1
     while True:
-        candidato = f"{prefixo}-{ano}-{seq:03d}"
+        candidato = f"{prefixo}-{seq:03d}/{ano}"
         existe = (await db.execute(select(ExameSAP.id).where(ExameSAP.codigo_sap == candidato))).scalar_one_or_none()
         if not existe:
             return candidato
@@ -737,27 +738,42 @@ async def registrar_recebimento(
                 detail="Selecione/confira ao menos um frasco físico antes de confirmar o recebimento.",
             )
 
-        # Filtra amostras conferidas que ainda não foram recebidas
+        # Filtra amostras pendentes e verifica a regra do HC-UFPE: PROIBIDO recebimento parcial
+        prefixo_filtro = dados.get("prefixo_exame")
+        amostras_pendentes_esperadas = [
+            a for a in sol["amostras"]
+            if not a["ja_recebida"]
+            and (not prefixo_filtro or a["prefixo_sap"] == prefixo_filtro.upper())
+        ]
+        if not amostras_pendentes_esperadas:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="As amostras desta solicitação já foram recebidas anteriormente no SAP.",
+            )
+
         amostras_selecionadas = [
-            a for a in sol["amostras"] if str(a["numero_amostra"]) in amostras_marcadas and not a["ja_recebida"]
+            a for a in amostras_pendentes_esperadas if str(a["numero_amostra"]) in amostras_marcadas
         ]
         if not amostras_selecionadas:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="As amostras selecionadas já foram recebidas anteriormente no SAP.",
+                detail="As amostras selecionadas já foram recebidas anteriormente no SAP ou não correspondem ao tipo selecionado.",
             )
 
-        # Se um filtro de prefixo específico foi pedido (ex: receber apenas HP primeiro e deixar IHQ aguardando)
-        prefixo_filtro = dados.get("prefixo_exame")
-        if prefixo_filtro:
-            amostras_selecionadas = [
-                a for a in amostras_selecionadas if a["prefixo_sap"] == prefixo_filtro.upper()
+        # Regra HC-UFPE (Reunião 3 — Daniel & Jaque): NÃO existe recebimento parcial.
+        # Se faltou 1 frasco (ex: vieram 2 de 3), a recepção deve rejeitar/devolver a solicitação.
+        if len(amostras_selecionadas) < len(amostras_pendentes_esperadas):
+            faltantes = [
+                f"#{a['numero_amostra']}" for a in amostras_pendentes_esperadas
+                if str(a["numero_amostra"]) not in amostras_marcadas
             ]
-            if not amostras_selecionadas:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Nenhuma amostra pendente para o tipo {prefixo_filtro} nesta seleção.",
-                )
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    f"Recebimento parcial não é permitido no SAP/HC-UFPE (amostra(s) faltante(s): {', '.join(faltantes)}). "
+                    "Confira todos os frascos ou registre uma Não Conformidade / Devolução com o motivo 'Faltou uma amostra'."
+                ),
+            )
 
         # Permite sobrescrever a descrição individual do material por amostra se editada na conferência
         descricoes_custom = dados.get("descricoes_amostras") or {}
@@ -1710,6 +1726,49 @@ async def registrar_acao_microscopia(dados: Dict[str, Any], db: AsyncSession) ->
             db, exame.id, exame.codigo_sap, "LAMINA", "Microscopia",
             f"Lâmina(s) identificada(s) no microscópio para análise diagnóstica (RF033).",
             perfil, operador,
+        )
+
+    elif acao == "CORRIGIR_MACROSCOPIA":
+        nova_desc = (dados.get("descricao_macroscopica") or "").strip()
+        if not nova_desc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Informe a descrição macroscópica corrigida.",
+            )
+        frasco_id = dados.get("frasco_id")
+        frasco = None
+        if frasco_id:
+            frasco = (
+                await db.execute(
+                    select(AmostraFrasco).where(
+                        AmostraFrasco.id == int(frasco_id),
+                        AmostraFrasco.exame_id == exame.id,
+                    )
+                )
+            ).scalar_one_or_none()
+        if not frasco:
+            frasco = (
+                await db.execute(
+                    select(AmostraFrasco).where(AmostraFrasco.exame_id == exame.id).order_by(AmostraFrasco.id.asc())
+                )
+            ).scalars().first()
+        if not frasco:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Nenhum frasco vinculado a este exame para correção macroscópica.",
+            )
+        anterior_macro = frasco.descricao_macroscopica or "(vazio)"
+        frasco.descricao_macroscopica = nova_desc
+        await _registrar_movimentacao(
+            db,
+            exame.id,
+            frasco.codigo_frasco_qr,
+            "MACROSCOPIA",
+            "Correção de Macroscopia (via Microscopia)",
+            f"Macroscopia do Frasco #{frasco.numero_amostra} editada por {operador} ({perfil}). "
+            f"Anterior: '{anterior_macro[:120]}' -> Novo: '{nova_desc[:120]}'",
+            perfil,
+            operador,
         )
 
     elif acao == "SALVAR_LAUDO_PREVIO":

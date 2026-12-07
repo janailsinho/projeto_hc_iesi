@@ -24,6 +24,10 @@ COLUNAS_OBRIGATORIAS = {
     "descricao_material",
 }
 
+# Reunião HC-UFPE (Daniel): os 5 códigos de laboratório exclusivos do Setor de Anatomia Patológica (SAP)
+# Garante que exames de outros setores (ex: hemograma) nunca poluam o SISPATO ao conectar no AGHU real.
+CODIGOS_LAB_SAP = {"139", "203", "205", "207", "209"}
+
 
 class SapCsvProvider:
     """Fornece as linhas (amostras/itens de exame) da view de solicitações do AGHU."""
@@ -59,6 +63,9 @@ class SapCsvProvider:
             linhas: List[Dict[str, str]] = []
             for row in reader:
                 item = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+                cod_lab = item.get("codigo_lab")
+                if cod_lab and cod_lab not in CODIGOS_LAB_SAP:
+                    continue
                 if item.get("codigo_solicitacao"):
                     linhas.append(item)
             return linhas

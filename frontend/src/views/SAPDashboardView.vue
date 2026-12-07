@@ -66,6 +66,31 @@
       </div>
     </div>
 
+    <!-- Alerta de Urgência / Congelação (CO) em Destaque (Reunião HC págs. 1 e 6) -->
+    <div
+      v-if="(kpis.urgentes_congelacao || 0) > 0"
+      class="mb-5 bg-rose-600 text-white rounded-xl shadow-lg p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-2 border-rose-300"
+    >
+      <div class="flex items-center gap-3">
+        <span class="text-2xl animate-pulse">🚨</span>
+        <div>
+          <p class="font-extrabold text-sm sm:text-base tracking-wide uppercase">
+            ALERTA DE URGÊNCIA — {{ kpis.urgentes_congelacao }} Exame(s) de Congelação (CO) / Prioridade Máxima na Fila!
+          </p>
+          <p class="text-xs text-rose-100">
+            Paciente em centro cirúrgico aguardando resultado intraoperatório (~30 min). Priorize recebimento, corte e comunicação imediata ao patologista.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        @click="filtroTipo = 'CO'; carregarDados()"
+        class="bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow shrink-0"
+      >
+        Ver Apenas Congelações (CO)
+      </button>
+    </div>
+
     <!-- Lista de Exames em Tempo Real -->
     <div class="bg-white rounded-xl shadow p-3.5 sm:p-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-2">

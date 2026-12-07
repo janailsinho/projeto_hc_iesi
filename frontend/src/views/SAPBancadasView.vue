@@ -545,6 +545,66 @@
             </div>
           </div>
 
+          <!-- Bloco de Referência & Correção Auditada da Macroscopia na Tela de Microscopia (Reunião HC pág. 8) -->
+          <div class="p-4 bg-sky-50/70 rounded-xl border border-sky-200 space-y-2.5">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="font-bold text-sky-950">
+                🔬 Laudo da Macroscopia (Conferência com as Lâminas & Correção Auditada)
+              </h3>
+              <span class="text-[11px] text-sky-800">
+                Edições feitas aqui gravam automaticamente <strong>quem editou, texto anterior e data/hora</strong> no log.
+              </span>
+            </div>
+            <div v-if="exameAtivo.frascos && exameAtivo.frascos.length" class="space-y-2">
+              <div
+                v-for="fr in exameAtivo.frascos"
+                :key="fr.id"
+                class="bg-white border border-sky-200 rounded-lg p-3 space-y-2"
+              >
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <span class="font-bold text-slate-800">
+                    Frasco #{{ fr.numero_amostra }} — {{ fr.descricao_material }}
+                  </span>
+                  <button
+                    v-if="frascoEditandoMacroId !== fr.id"
+                    type="button"
+                    @click="iniciarEdicaoMacroNaMicro(fr)"
+                    class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-2.5 py-1 rounded-md border border-sky-300"
+                  >
+                    ✏️ Corrigir Macroscopia
+                  </button>
+                </div>
+                <p v-if="frascoEditandoMacroId !== fr.id" class="text-slate-700 whitespace-pre-wrap text-xs bg-slate-50 p-2 rounded border border-slate-100">
+                  {{ fr.descricao_macroscopica || 'Nenhuma descrição macroscópica registrada ainda para este frasco.' }}
+                </p>
+                <div v-else class="space-y-2">
+                  <textarea
+                    v-model="textoMacroCorrigido"
+                    rows="3"
+                    class="w-full border border-sky-400 rounded-lg p-2 bg-white text-xs"
+                    placeholder="Edite o texto da macroscopia..."
+                  ></textarea>
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      @click="salvarCorrecaoMacroNaMicro(fr.id)"
+                      class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs"
+                    >
+                      💾 Salvar Correção (Registrar no Log)
+                    </button>
+                    <button
+                      type="button"
+                      @click="frascoEditandoMacroId = null"
+                      class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Bloco do Residente / Staff: Elaboração de Laudo Prévio (RF034) -->
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
             <div class="flex flex-wrap justify-between items-center">
@@ -645,6 +705,18 @@
                   ✅ Liberar Laudo Oficial (Exclusivo Staff)
                 </button>
                 <button
+                  type="button"
+                  @click="copiarLaudoParaAGHU"
+                  class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3.5 py-2 rounded-lg shadow">
+                  📋 Copiar Laudo p/ AGHU (Ctrl+V)
+                </button>
+                <button
+                  type="button"
+                  @click="modalLaudoPDFAberto = true"
+                  class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg shadow">
+                  📄 Exportar Laudo Oficial (PDF)
+                </button>
+                <button
                   @click="executarMicroscopia('ARQUIVAR_LAMINAS')"
                   class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">
                   🗄️ Arquivar Lâminas (RF039)
@@ -663,6 +735,82 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: EXPORTAÇÃO / IMPRESSÃO DE LAUDO OFICIAL EM PDF PARA ANEXAR NO AGHU (Reunião HC págs. 8-9) -->
+    <div v-if="modalLaudoPDFAberto && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4 text-xs">
+        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">HOSPITAL DAS CLÍNICAS DA UFPE / EBSERH</p>
+            <h3 class="text-base font-extrabold text-slate-900">
+              LAUDO ANATOMOPATOLÓGICO OFICIAL — {{ exameAtivo.codigo_sap }}
+            </h3>
+            <p class="text-[11px] text-slate-600">
+              Solicitação AGHU: <strong>#{{ exameAtivo.codigo_solicitacao }}</strong> • Tipo: <strong>{{ exameAtivo.tipo_exame }}</strong>
+            </p>
+          </div>
+          <button @click="modalLaudoPDFAberto = false" class="text-lg font-bold text-slate-400 print:hidden">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div><strong>Paciente:</strong> {{ exameAtivo.nome_paciente }}</div>
+          <div><strong>Prontuário:</strong> {{ exameAtivo.prontuario_paciente || 'N/I' }}</div>
+          <div><strong>Origem / Unidade:</strong> {{ exameAtivo.origem_unidade || 'HC-UFPE' }}</div>
+          <div><strong>Status do Laudo:</strong> {{ exameAtivo.status_exame }}</div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold uppercase text-slate-800 border-b pb-1">1. Material Recebido &amp; Exame Macroscópico</h4>
+          <div v-for="fr in exameAtivo.frascos || []" :key="fr.id" class="p-2 bg-slate-50 rounded border border-slate-200">
+            <p class="font-bold text-slate-800">Amostra #{{ fr.numero_amostra }} — {{ fr.descricao_material }}</p>
+            <p class="text-slate-700 whitespace-pre-wrap mt-1">{{ fr.descricao_macroscopica || 'Sem descrição macroscópica.' }}</p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold uppercase text-slate-800 border-b pb-1">2. Exame Microscópico / Imuno-histoquímica</h4>
+          <p class="text-slate-800 whitespace-pre-wrap p-2 bg-slate-50 rounded border border-slate-200">
+            {{ formMicro.laudo_previo || exameAtivo.laudo_previo_residente || 'Laudo microscópico em elaboração.' }}
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold uppercase text-slate-800 border-b pb-1">3. Conclusão Diagnóstica</h4>
+          <p class="text-slate-900 font-semibold p-2 bg-emerald-50 rounded border border-emerald-200">
+            {{ formMicro.diagnostico_associado || exameAtivo.diagnostico_associado || 'Aguardando conclusão diagnóstica.' }}
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
+          <span><strong>Médico Residente:</strong> {{ exameAtivo.residente_responsavel || 'N/A' }}</span>
+          <span><strong>Médico Patologista (Staff):</strong> {{ exameAtivo.patologista_revisor || operadorLogado }}</span>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-3 border-t print:hidden">
+          <button
+            type="button"
+            @click="copiarLaudoParaAGHU"
+            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg"
+          >
+            📋 Copiar Texto (Colar no AGHU)
+          </button>
+          <button
+            type="button"
+            @click="imprimirJanela"
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg"
+          >
+            🖨️ Salvar em PDF / Imprimir (Anexar no AGHU)
+          </button>
+          <button
+            type="button"
+            @click="modalLaudoPDFAberto = false"
+            class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg"
+          >
+            Fechar
+          </button>
         </div>
       </div>
     </div>
@@ -1098,6 +1246,65 @@ const executarMicroscopia = async (acao: string) => {
     await carregarFilaRecebidos()
   } catch (err: any) {
     mensagemErro.value = err.response?.data?.detail || 'Erro na operação de Microscopia.'
+  }
+}
+
+const frascoEditandoMacroId = ref<number | null>(null)
+const textoMacroCorrigido = ref<string>('')
+const modalLaudoPDFAberto = ref<boolean>(false)
+
+const iniciarEdicaoMacroNaMicro = (frasco: any) => {
+  frascoEditandoMacroId.value = frasco.id
+  textoMacroCorrigido.value = frasco.descricao_macroscopica || ''
+}
+
+const salvarCorrecaoMacroNaMicro = async (frascoId: number) => {
+  if (!exameAtivo.value) return
+  mensagemErro.value = ''
+  mensagemSucesso.value = ''
+  try {
+    const res = await api.post('/api/sap/microscopia/executar', {
+      exame_id: exameAtivo.value.id,
+      acao_microscopia: 'CORRIGIR_MACROSCOPIA',
+      frasco_id: frascoId,
+      descricao_macroscopica: textoMacroCorrigido.value,
+      perfil: perfilAtivo.value,
+      operador: operadorLogado.value
+    })
+    sincronizarFormularioComExame(res.data.exame)
+    frascoEditandoMacroId.value = null
+    mensagemSucesso.value = 'Macroscopia corrigida e registrada na trilha de auditoria!'
+    await carregarFilaRecebidos()
+  } catch (err: any) {
+    mensagemErro.value = err.response?.data?.detail || 'Erro ao corrigir macroscopia.'
+  }
+}
+
+const copiarLaudoParaAGHU = async () => {
+  if (!exameAtivo.value) return
+  const macros = (exameAtivo.value.frascos || [])
+    .map((f: any) => `Amostra #${f.numero_amostra} (${f.descricao_material}): ${f.descricao_macroscopica || 'Sem descrição'}`)
+    .join('\n')
+  const texto = [
+    `SERVIÇO DE ANATOMIA PATOLÓGICA — HC-UFPE / EBSERH`,
+    `Exame: ${exameAtivo.value.codigo_sap} | Solicitação AGHU: #${exameAtivo.value.codigo_solicitacao}`,
+    `Paciente: ${exameAtivo.value.nome_paciente} | Prontuário: ${exameAtivo.value.prontuario_paciente || 'N/I'}`,
+    ``,
+    `MACROSCOPIA:`,
+    macros || 'Não informada.',
+    ``,
+    `MICROSCOPIA / IMUNO-HISTOQUÍMICA:`,
+    formMicro.value.laudo_previo || exameAtivo.value.laudo_previo_residente || 'Não informado.',
+    ``,
+    `CONCLUSÃO DIAGNÓSTICA:`,
+    formMicro.value.diagnostico_associado || exameAtivo.value.diagnostico_associado || 'Em elaboração.'
+  ].join('\n')
+
+  try {
+    await navigator.clipboard.writeText(texto)
+    mensagemSucesso.value = 'Laudo completo copiado! Agora basta colar (Ctrl+V) diretamente no AGHU.'
+  } catch {
+    mensagemErro.value = 'Não foi possível copiar automaticamente. Use o botão "Exportar Laudo Oficial (PDF)".'
   }
 }
 

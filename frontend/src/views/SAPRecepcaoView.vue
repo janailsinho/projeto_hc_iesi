@@ -260,15 +260,18 @@
                   Verifique se a identificação e a topografia do frasco (Amostra 1, 2, 3...) conferem com a descrição abaixo
                 </p>
               </div>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold px-3 py-1.5 rounded-lg border border-blue-200 cursor-pointer select-none transition">
+                  <input
+                    type="checkbox"
+                    :checked="todasAmostrasSelecionadas"
+                    @change="alternarTodasAmostras"
+                    class="h-4 w-4 text-blue-700 rounded cursor-pointer"
+                  />
+                  Selecionar Todas (Tudo Conforme — 1 Clique)
+                </label>
                 <button
-                  @click="marcarTodasAmostras"
-                  type="button"
-                  class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition">
-                  ☑️ Selecionar Pendentes
-                </button>
-                <button
-                  @click="modalRejeicaoAberto = true"
+                  @click="abrirRejeicaoFaltaAmostra"
                   type="button"
                   class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold px-3 py-1.5 rounded-lg border border-rose-300 transition">
                   🚫 Registrar Não Conformidade / Rejeitar
@@ -375,10 +378,25 @@
               />
             </div>
 
+            <div v-if="isRecebimentoParcial" class="p-3 bg-rose-50 border border-rose-300 rounded-lg text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <strong>🚫 Recebimento Parcial Não Permitido (Regra HC-UFPE):</strong>
+                Foram selecionadas {{ amostrasMarcadas.length }} de {{ amostrasPendentesEsperadas.length }} amostra(s) esperada(s).
+                Se faltou algum frasco ou há divergência, devolva a solicitação registrando Não Conformidade.
+              </div>
+              <button
+                type="button"
+                @click="abrirRejeicaoFaltaAmostra"
+                class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-3 py-1.5 rounded-lg shrink-0"
+              >
+                Devolver (Faltou Amostra)
+              </button>
+            </div>
+
             <div class="flex justify-end pt-2 border-t border-slate-200">
               <button
                 @click="confirmarRecebimentoHC"
-                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0"
+                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0 || isRecebimentoParcial"
                 class="w-full sm:w-auto px-6 py-3 rounded-xl text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700">
                 ✅ Confirmar Recebimento ({{ amostrasMarcadas.length }} amostra[s]) e Gerar Código {{ prefixoFiltroSelecionado || solicitacaoEncontrada.prefixo_sugerido }}
               </button>
@@ -697,7 +715,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 
@@ -795,13 +813,41 @@ const selecionarGrupoExame = (grupo: any) => {
   }
 }
 
-const marcarTodasAmostras = () => {
-  if (solicitacaoEncontrada.value) {
-    prefixoFiltroSelecionado.value = ''
-    amostrasMarcadas.value = solicitacaoEncontrada.value.amostras
-      .filter((a: any) => !a.ja_recebida)
-      .map((a: any) => String(a.numero_amostra))
+const amostrasPendentesEsperadas = computed(() => {
+  if (!solicitacaoEncontrada.value?.amostras) return []
+  return solicitacaoEncontrada.value.amostras.filter((a: any) => {
+    if (a.ja_recebida) return false
+    if (prefixoFiltroSelecionado.value && a.prefixo_sap !== prefixoFiltroSelecionado.value) return false
+    return true
+  })
+})
+
+const todasAmostrasSelecionadas = computed(() => {
+  const pendentes = amostrasPendentesEsperadas.value
+  if (pendentes.length === 0) return false
+  return pendentes.every((a: any) => amostrasMarcadas.value.includes(String(a.numero_amostra)))
+})
+
+const isRecebimentoParcial = computed(() => {
+  const pendentes = amostrasPendentesEsperadas.value
+  if (pendentes.length === 0 || amostrasMarcadas.value.length === 0) return false
+  return amostrasMarcadas.value.length < pendentes.length
+})
+
+const alternarTodasAmostras = (ev: Event) => {
+  const checked = (ev.target as HTMLInputElement).checked
+  if (checked) {
+    amostrasMarcadas.value = amostrasPendentesEsperadas.value.map((a: any) => String(a.numero_amostra))
+  } else {
+    amostrasMarcadas.value = []
   }
+}
+
+const abrirRejeicaoFaltaAmostra = () => {
+  if (isRecebimentoParcial.value) {
+    formRejeicao.value.motivo_padrao = 'Faltou uma amostra (quantidade incompleta de frascos)'
+  }
+  modalRejeicaoAberto.value = true
 }
 
 const confirmarRecebimentoHC = async () => {
