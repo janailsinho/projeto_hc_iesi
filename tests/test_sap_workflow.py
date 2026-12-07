@@ -109,20 +109,20 @@ def test_fluxo_completo_sap_ponta_a_ponta(client, monkeypatch, tmp_path):
         "/api/sap/macroscopia/retirada-atribuicao",
         json={
             "exame_id": exame_id,
-            "login_tecnico": "daniel.mina",
+            "login_tecnico": "tecnico.macro1",
             "senha_tecnico": "123456",
-            "atribuido_para": "res.ana",
+            "atribuido_para": "residente.r1_a",
         },
     )
     assert res_ret.status_code == 200
-    assert res_ret.json()["exame"]["retirado_por"] == "daniel.mina"
-    assert res_ret.json()["exame"]["atribuido_para"] == "res.ana"
+    assert res_ret.json()["exame"]["retirado_por"] == "tecnico.macro1"
+    assert res_ret.json()["exame"]["atribuido_para"] == "residente.r1_a"
 
     # 4. Macroscopia: identifica frasco, aplica máscara, gera 2 cassetes (A e B) com Coloração Especial (Giemsa/GIM)
     qr_frasco_1 = exame_gerado["etiquetas_frascos"][0]["qr_code"]
     res_id_macro = client.post(
         "/api/sap/macroscopia/identificar",
-        json={"codigo": qr_frasco_1, "operador": "res.ana"},
+        json={"codigo": qr_frasco_1, "operador": "residente.r1_a"},
     )
     assert res_id_macro.status_code == 200
     frasco_1_id = res_id_macro.json()["exame"]["arvore_subprodutos"][0]["id"]

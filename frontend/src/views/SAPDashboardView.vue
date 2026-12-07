@@ -25,34 +25,26 @@
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-blue-600">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Total no Sistema</span>
         <p class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">{{ kpis.total_exames || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-blue-700 font-semibold">
-          {{ kpis.recebidos_sap_local || 0 }} nas bancadas
-        </span>
       </div>
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-amber-500">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Em Processamento</span>
         <p class="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5">{{ kpis.em_andamento || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-slate-500">Fila ativa</span>
       </div>
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-red-600">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Congelação / Urg.</span>
         <p class="text-xl sm:text-2xl font-bold text-red-600 mt-0.5">{{ kpis.congelacoes_urgentes || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-red-700 font-semibold">No topo da fila</span>
       </div>
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-rose-600">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Alerta Prazo (≥15d)</span>
         <p class="text-xl sm:text-2xl font-bold text-rose-600 mt-0.5">{{ kpis.alerta_meta_20_dias || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-slate-500">Meta: 20 dias</span>
       </div>
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-purple-600">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Casos Oncológicos</span>
         <p class="text-xl sm:text-2xl font-bold text-purple-700 mt-0.5">{{ kpis.monitorados_lei_60_dias || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-purple-700 font-semibold">Lei 60 Dias</span>
       </div>
       <div class="bg-white p-3 sm:p-4 rounded-xl shadow border-l-4 border-emerald-600">
         <span class="text-[10px] sm:text-xs font-semibold uppercase text-slate-400 block">Concluídos</span>
         <p class="text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5">{{ kpis.concluidos || 0 }}</p>
-        <span class="text-[10px] sm:text-[11px] text-slate-500">SISCAN: {{ kpis.pendentes_siscan || 0 }}</span>
       </div>
     </div>
 

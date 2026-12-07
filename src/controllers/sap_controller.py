@@ -157,15 +157,15 @@ PARAGRAFO_PADRAO_TECNICA_IHQ = (
 
 # Equipe da Macroscopia: 3 Técnicos + 6 Residentes = 9 profissionais para atribuição (Reunião 2 pág. 24)
 EQUIPE_MACROSCOPIA_PADRAO: List[Dict[str, str]] = [
-    {"login": "daniel.mina", "nome": "Daniel Mina (Técnico de Macroscopia)", "perfil": "Macroscopista"},
-    {"login": "silvana.tec", "nome": "Silvana (Técnica de Macroscopia)", "perfil": "Macroscopista"},
-    {"login": "carlos.tec", "nome": "Carlos (Técnico de Macroscopia)", "perfil": "Macroscopista"},
-    {"login": "res.ana", "nome": "Dra. Ana Paula (Residente R1 - Peças Oncológicas)", "perfil": "Residente"},
-    {"login": "res.bruno", "nome": "Dr. Bruno Costa (Residente R1 - Peças Oncológicas)", "perfil": "Residente"},
-    {"login": "res.camila", "nome": "Dra. Camila Souza (Residente R2 - Peças Complexas)", "perfil": "Residente"},
-    {"login": "res.diego", "nome": "Dr. Diego Lima (Residente R2 - Peças Complexas)", "perfil": "Residente"},
-    {"login": "res.elisa", "nome": "Dra. Elisa Rocha (Residente R3 - Preceptoria)", "perfil": "Residente"},
-    {"login": "res.felipe", "nome": "Dr. Felipe Melo (Residente R3 - Preceptoria)", "perfil": "Residente"},
+    {"login": "tecnico.macro1", "nome": "Técnico de Macroscopia 01", "perfil": "Macroscopista"},
+    {"login": "tecnico.macro2", "nome": "Técnico de Macroscopia 02", "perfil": "Macroscopista"},
+    {"login": "tecnico.macro3", "nome": "Técnico de Macroscopia 03", "perfil": "Macroscopista"},
+    {"login": "residente.r1_a", "nome": "Residente R1 - A (Peças Oncológicas)", "perfil": "Residente"},
+    {"login": "residente.r1_b", "nome": "Residente R1 - B (Peças Oncológicas)", "perfil": "Residente"},
+    {"login": "residente.r2_a", "nome": "Residente R2 - A (Peças Complexas)", "perfil": "Residente"},
+    {"login": "residente.r2_b", "nome": "Residente R2 - B (Peças Complexas)", "perfil": "Residente"},
+    {"login": "residente.r3_a", "nome": "Residente R3 - A (Preceptoria)", "perfil": "Residente"},
+    {"login": "residente.r3_b", "nome": "Residente R3 - B (Preceptoria)", "perfil": "Residente"},
 ]
 
 ETAPAS_STATUS_AGHU: Dict[str, str] = {

@@ -53,7 +53,7 @@ class MockAuthProvider(AuthProviderInterface):
                 "123456",
                 {
                     "username": "recepcao",
-                    "displayName": ["Jaqueline (Recepção SAP)"],
+                    "displayName": ["Recepção SAP"],
                     "groups": ["RECEPCAO_SAP", "Users"],
                     "email": "recepcao.sap@ebserh.gov.br",
                 },
@@ -62,7 +62,7 @@ class MockAuthProvider(AuthProviderInterface):
                 "123456",
                 {
                     "username": "tecnico",
-                    "displayName": ["Carlos Técnico (Macro/Proc SAP)"],
+                    "displayName": ["Técnico de Laboratório (SAP)"],
                     "groups": ["TECNICO_LAB", "MACROSCOPISTA", "Users"],
                     "email": "tecnico.sap@ebserh.gov.br",
                 },
@@ -71,7 +71,7 @@ class MockAuthProvider(AuthProviderInterface):
                 "123456",
                 {
                     "username": "residente",
-                    "displayName": ["Dra. Mariana (Residente Patologia)"],
+                    "displayName": ["Médico Residente (Patologia)"],
                     "groups": ["RESIDENTE", "MACROSCOPISTA", "Users"],
                     "email": "residente.sap@ebserh.gov.br",
                 },
@@ -80,7 +80,7 @@ class MockAuthProvider(AuthProviderInterface):
                 "123456",
                 {
                     "username": "patologista",
-                    "displayName": ["Dra. Silvana (Patologista Staff)"],
+                    "displayName": ["Médico Patologista (Staff)"],
                     "groups": ["PATOLOGISTA", "Users"],
                     "email": "patologista.sap@ebserh.gov.br",
                 },

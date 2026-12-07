@@ -31,7 +31,7 @@
           v-model="operadorLogado"
           :disabled="authStore.isAuthenticated && !authStore.isAdmin"
           type="text"
-          placeholder="Operador (ex: daniel.mina)"
+          placeholder="Operador (ex: tecnico.macro1)"
           class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white w-40 font-semibold disabled:bg-slate-100"
         />
       </div>
@@ -960,7 +960,7 @@ const perfilAtivo = ref(
 const operadorLogado = ref(
   authStore.isAuthenticated && authStore.user?.username
     ? authStore.user.username
-    : 'dra.jaque.staff'
+    : 'patologista.staff'
 )
 const codigoBipado = ref('')
 const filtroProfissional = ref('')
@@ -985,9 +985,9 @@ const catalogos = ref<any>({
 const novaMascara = ref({ titulo: '', texto: '' })
 
 const formRetirada = ref({
-  login_tecnico: 'daniel.mina',
+  login_tecnico: 'tecnico.macro1',
   senha_tecnico: '123456',
-  atribuido_para: 'daniel.mina'
+  atribuido_para: 'tecnico.macro1'
 })
 
 const formMacro = ref({
