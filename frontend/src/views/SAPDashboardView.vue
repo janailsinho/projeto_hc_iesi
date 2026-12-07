@@ -12,12 +12,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
-        <router-link
-          v-if="podeVerBancadas"
-          to="/bancadas"
-          class="text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3.5 py-2 rounded-lg shadow transition text-xs sm:text-sm">
-          🔬 Bancadas (Macro / Proc / Micro)
-        </router-link>
         <button
           @click="carregarDados()"
           class="justify-center bg-blue-700 hover:bg-blue-800 text-white font-medium px-3.5 py-2 rounded-lg shadow transition flex items-center gap-2 text-xs sm:text-sm">
@@ -478,15 +472,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import api from '../services/api'
-import { useAuthStore } from '../stores/auth'
-
-const authStore = useAuthStore()
-const podeVerBancadas = computed(() => {
-  if (!authStore.isAuthenticated || authStore.isAdmin) return true
-  return ['Técnico de Laboratório', 'Residente', 'Médico Patologista'].includes(authStore.perfilSap)
-})
 
 const kpis = ref<any>({})
 const exames = ref<any[]>([])
