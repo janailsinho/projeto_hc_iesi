@@ -13,11 +13,13 @@
 
       <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
         <router-link
+          v-if="podeVerRecepcao"
           to="/recepcao"
           class="text-center bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg shadow transition text-xs sm:text-sm">
           + Receber Amostra (AGHU / SUS)
         </router-link>
         <router-link
+          v-if="podeVerBancadas"
           to="/bancadas"
           class="text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3.5 py-2 rounded-lg shadow transition text-xs sm:text-sm">
           🔬 Bancadas (Macro / Proc / Micro)
@@ -482,8 +484,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '../services/api'
+import { useAuthStore } from '../stores/auth'
+
+const authStore = useAuthStore()
+const podeVerRecepcao = computed(() => {
+  if (!authStore.isAuthenticated || authStore.isAdmin) return true
+  return ['Recepcionista', 'Médico Patologista'].includes(authStore.perfilSap)
+})
+const podeVerBancadas = computed(() => {
+  if (!authStore.isAuthenticated || authStore.isAdmin) return true
+  return ['Técnico de Laboratório', 'Residente', 'Médico Patologista'].includes(authStore.perfilSap)
+})
 
 const kpis = ref<any>({})
 const exames = ref<any[]>([])

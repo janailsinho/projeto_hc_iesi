@@ -51,6 +51,7 @@
           </router-link>
 
           <router-link
+            v-if="podeVerRecepcao"
             to="/recepcao"
             @click="isMobileMenuOpen = false"
             active-class="bg-neutral-800 text-emerald-300 font-semibold"
@@ -61,6 +62,7 @@
           </router-link>
 
           <router-link
+            v-if="podeVerBancadas"
             to="/bancadas"
             @click="isMobileMenuOpen = false"
             active-class="bg-neutral-800 text-emerald-300 font-semibold"
@@ -81,6 +83,7 @@
           </router-link>
 
           <router-link
+            v-if="podeVerConfiguracoes"
             to="/configuracoes"
             @click="isMobileMenuOpen = false"
             active-class="bg-neutral-800 text-white font-semibold"
@@ -116,7 +119,10 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-4 shrink-0">
-          <span class="hidden lg:inline-block text-xs text-slate-500">
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200">
+            🔐 {{ authStore.perfilSap }}
+          </span>
+          <span class="hidden xl:inline-block text-xs text-slate-500">
             Sessão ativa (Inatividade máx: {{ minutosInatividadeMax }} min — RF004)
           </span>
           <div class="relative">
@@ -134,11 +140,12 @@
               <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3">
                 <UserCircleIcon class="w-10 h-10 text-slate-400" />
                 <div>
-                  <p class="font-bold text-slate-800 text-sm">{{ authStore.user?.username || 'admin' }}</p>
-                  <p class="text-xs text-slate-500">Gestor / Preceptor SAP</p>
+                  <p class="font-bold text-slate-800 text-sm">{{ authStore.nomeExibicao }}</p>
+                  <p class="text-xs font-semibold text-blue-700">{{ authStore.perfilSap }}</p>
                 </div>
               </div>
               <div class="space-y-1.5 text-xs text-slate-600 mb-3">
+                <p><strong class="text-slate-400 uppercase text-[10px] block">Login</strong> {{ authStore.user?.username || 'modo.demo' }}</p>
                 <p><strong class="text-slate-400 uppercase text-[10px] block">Setor</strong> Unidade de Anatomia Patológica</p>
                 <p><strong class="text-slate-400 uppercase text-[10px] block">Hospital</strong> HC-UFPE / EBSERH</p>
               </div>
@@ -146,7 +153,7 @@
                 @click="logout"
                 class="w-full text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 p-2 rounded-lg transition"
               >
-                Sair da Conta (RF003)
+                Trocar Usuário / Sair (RF003)
               </button>
             </div>
           </div>
@@ -159,27 +166,29 @@
       </main>
 
       <!-- Barra de Navegação Inferior Rápida para Celular / Tablet Vertical (RNF008) -->
-      <nav class="md:hidden fixed bottom-0 inset-x-0 bg-neutral-900 text-gray-300 border-t border-neutral-800 grid grid-cols-4 z-20 h-14 text-[10px] font-semibold">
+      <nav class="md:hidden fixed bottom-0 inset-x-0 bg-neutral-900 text-gray-300 border-t border-neutral-800 flex justify-around z-20 h-14 text-[10px] font-semibold">
         <router-link
           to="/sap"
           active-class="text-emerald-400 bg-neutral-800"
-          class="flex flex-col items-center justify-center gap-0.5"
+          class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <BeakerIcon class="w-5 h-5" />
           <span>Painel</span>
         </router-link>
         <router-link
+          v-if="podeVerRecepcao"
           to="/recepcao"
           active-class="text-emerald-400 bg-neutral-800"
-          class="flex flex-col items-center justify-center gap-0.5"
+          class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <ClipboardDocumentCheckIcon class="w-5 h-5" />
           <span>Recepção</span>
         </router-link>
         <router-link
+          v-if="podeVerBancadas"
           to="/bancadas"
           active-class="text-emerald-400 bg-neutral-800"
-          class="flex flex-col items-center justify-center gap-0.5"
+          class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <CpuChipIcon class="w-5 h-5" />
           <span>Bancadas</span>
@@ -187,7 +196,7 @@
         <router-link
           to="/acervo"
           active-class="text-emerald-400 bg-neutral-800"
-          class="flex flex-col items-center justify-center gap-0.5"
+          class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <MagnifyingGlassCircleIcon class="w-5 h-5" />
           <span>Acervo/QR</span>
@@ -198,7 +207,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { SYSTEM_TITLE, APP_VERSION } from '../config/version'
@@ -216,6 +225,23 @@ import {
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+
+// Visibilidade dos módulos no menu conforme perfil RBAC logado (RF002)
+const podeVerRecepcao = computed(() => {
+  if (!authStore.isAuthenticated || authStore.isAdmin) return true
+  return ['Recepcionista', 'Médico Patologista'].includes(authStore.perfilSap)
+})
+
+const podeVerBancadas = computed(() => {
+  if (!authStore.isAuthenticated || authStore.isAdmin) return true
+  return ['Técnico de Laboratório', 'Residente', 'Médico Patologista'].includes(authStore.perfilSap)
+})
+
+const podeVerConfiguracoes = computed(() => {
+  if (!authStore.isAuthenticated || authStore.isAdmin) return true
+  return false
+})
+
 const isSidebarOpen = ref(true)
 const isMobileMenuOpen = ref(false)
 const showUserMenu = ref(false)
