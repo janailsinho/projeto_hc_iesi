@@ -68,14 +68,14 @@
 
     <!-- Alerta de Urgência / Congelação (CO) em Destaque (Reunião HC págs. 1 e 6) -->
     <div
-      v-if="(kpis.urgentes_congelacao || 0) > 0"
+      v-if="(kpis.congelacoes_urgentes || 0) > 0"
       class="mb-5 bg-rose-600 text-white rounded-xl shadow-lg p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-2 border-rose-300"
     >
       <div class="flex items-center gap-3">
         <span class="text-2xl animate-pulse">🚨</span>
         <div>
           <p class="font-extrabold text-sm sm:text-base tracking-wide uppercase">
-            ALERTA DE URGÊNCIA — {{ kpis.urgentes_congelacao }} Exame(s) de Congelação (CO) / Prioridade Máxima na Fila!
+            ALERTA DE URGÊNCIA — {{ kpis.congelacoes_urgentes }} Exame(s) de Congelação (CO) / Prioridade Máxima na Fila!
           </p>
           <p class="text-xs text-rose-100">
             Paciente em centro cirúrgico aguardando resultado intraoperatório (~30 min). Priorize recebimento, corte e comunicação imediata ao patologista.
