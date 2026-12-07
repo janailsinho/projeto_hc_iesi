@@ -86,8 +86,8 @@
             v-if="podeVerConfiguracoes"
             to="/configuracoes"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-white font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-neutral-800 hover:text-white transition-colors"
+            active-class="bg-neutral-800 text-emerald-300 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
           >
             <Cog6ToothIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Configurações</span>
