@@ -152,7 +152,7 @@
         </div>
 
         <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span>💡 <strong>Casos reais do CSV para testar cenários da reunião:</strong></span>
+          <span>💡 <strong>Casos reais do CSV para testar cenários:</strong></span>
           <button @click="testarCodigo('1479367')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 rounded border border-indigo-300 font-mono font-semibold">
             1479367 (Misto: HP + IHQ na mesma solicitação)
           </button>
