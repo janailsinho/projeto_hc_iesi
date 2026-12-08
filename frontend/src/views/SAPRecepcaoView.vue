@@ -27,12 +27,6 @@
             <option value="Médico Patologista">Médico Patologista</option>
           </select>
         </div>
-
-        <router-link
-          to="/sap"
-          class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg transition text-sm">
-          ← Painel SAP
-        </router-link>
       </div>
     </header>
 
@@ -141,14 +135,13 @@
     <div v-if="abaAtiva === 'HC'" class="space-y-6">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
         <label class="block text-xs font-bold uppercase text-slate-700 mb-2">
-          1. Bipar Código de Barras (7 dígitos da Solicitação ou 10 dígitos Solicitação+Amostra) ou Buscar Prontuário:
+          Bipar Código de Barras (7 dígitos da Solicitação ou 10 dígitos Solicitação+Amostra) ou Buscar Prontuário:
         </label>
         <div class="flex flex-col sm:flex-row gap-3">
           <input
             v-model="inputCodigoSolicitacao"
             @keyup.enter="consultarSolicitacaoCSV"
             type="text"
-            placeholder="Bipe com a pistola HID (ex: 1479367001 ou 1479367) ou digite nº da solicitação / prontuário..."
             class="flex-1 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <button

@@ -122,9 +122,6 @@
           <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200">
             🔐 {{ authStore.perfilSap }}
           </span>
-          <span class="hidden xl:inline-block text-xs text-slate-500">
-            Sessão ativa (Inatividade máx: {{ minutosInatividadeMax }} min)
-          </span>
           <div class="relative">
             <button
               @click="showUserMenu = !showUserMenu"
