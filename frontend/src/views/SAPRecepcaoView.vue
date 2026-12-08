@@ -430,7 +430,12 @@
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1">Data de Nascimento:</label>
-            <input v-model="formSUS.data_nascimento" type="text" placeholder="dd/mm/aaaa" class="w-full border rounded-lg px-3 py-2" />
+            <input
+              v-model="formSUS.data_nascimento"
+              type="date"
+              :max="new Date().toISOString().split('T')[0]"
+              class="w-full border rounded-lg px-3 py-2 bg-white"
+            />
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1">Município / Unidade Solicitante SUS:</label>
@@ -895,6 +900,10 @@ const confirmarRecebimentoSUS = async () => {
       descricao_material: desc
     }))
 
+    const dataNascFormatada = /^\d{4}-\d{2}-\d{2}$/.test(formSUS.value.data_nascimento)
+      ? formSUS.value.data_nascimento.split('-').reverse().join('/')
+      : formSUS.value.data_nascimento
+
     const res = await api.post('/api/sap/receber', {
       origem_peca: 'SUS',
       prefixo_exame: formSUS.value.prefixo_exame,
@@ -904,7 +913,7 @@ const confirmarRecebimentoSUS = async () => {
         cpf: formSUS.value.cpf,
         cns: formSUS.value.cns,
         nome: formSUS.value.nome,
-        data_nascimento: formSUS.value.data_nascimento,
+        data_nascimento: dataNascFormatada,
         municipio_origem: formSUS.value.municipio_origem
       },
       amostras_sus,
