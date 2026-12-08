@@ -433,7 +433,6 @@
             <input
               v-model="formSUS.data_nascimento"
               type="date"
-              :max="new Date().toISOString().split('T')[0]"
               class="w-full border rounded-lg px-3 py-2 bg-white"
             />
           </div>
