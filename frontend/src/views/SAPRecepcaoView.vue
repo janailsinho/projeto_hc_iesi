@@ -265,7 +265,7 @@
                     @change="alternarTodasAmostras"
                     class="h-4 w-4 text-blue-700 rounded cursor-pointer"
                   />
-                  Selecionar Todas (Tudo Conforme — 1 Clique)
+                  Selecionar tudo
                 </label>
                 <button
                   @click="abrirRejeicaoFaltaAmostra"
