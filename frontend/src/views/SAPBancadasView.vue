@@ -331,14 +331,14 @@
               <button
                 @click="salvarMacroscopiaGerarCassetes"
                 class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
-                🗂️ 1. Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR
+                🗂️ Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR
               </button>
 
               <button
                 @click="confirmarEnviarCassetesProcessamento"
                 :disabled="!exameAtivo.quantidade_cassetes"
                 class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition disabled:opacity-50">
-                ✅ 2. Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico
+                ✅ Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico
               </button>
             </div>
           </div>
@@ -432,16 +432,16 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button @click="executarProcessamento('INICIAR_PROCESSAMENTO')" class="bg-indigo-700 text-white font-bold px-3 py-2 rounded-lg">
-                1. Iniciar Tecidos
+                Iniciar Tecidos
               </button>
               <button @click="executarProcessamento('GERAR_BLOCOS')" class="bg-amber-600 text-white font-bold px-3 py-2 rounded-lg">
-                2. Gerar Blocos
+                Gerar Blocos
               </button>
               <button @click="executarProcessamento('CORTE_GERAR_LAMINAS')" class="bg-blue-700 text-white font-bold px-3 py-2 rounded-lg">
-                3. Registrar Corte & Lâminas
+                Registrar Corte & Lâminas
               </button>
               <button @click="executarProcessamento('COLORACAO_E_LIBERACAO')" class="bg-purple-700 text-white font-bold px-3 py-2 rounded-lg">
-                4. Coloração & Liberação Técnica
+                Coloração & Liberação Técnica
               </button>
             </div>
           </div>
@@ -450,13 +450,13 @@
             <button
               @click="executarProcessamento('ENVIAR_MICROSCOPIA')"
               class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition">
-              🔬 5. Confirmar Identidade das Lâminas e Enviar para Microscopia
+              🔬 Confirmar Identidade das Lâminas e Enviar para Microscopia
             </button>
 
             <button
               @click="executarProcessamento('ARQUIVAR_BLOCOS')"
               class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition">
-              🗄️ 6. Confirmar Identidade e Arquivar Blocos de Parafina
+              🗄️ Confirmar Identidade e Arquivar Blocos de Parafina
             </button>
           </div>
         </div>
