@@ -101,6 +101,7 @@
           Selecionar Exame da Fila ({{ filaFiltradaPorProfissional.length }}):
         </label>
         <select
+          :value="exameAtivo?.codigo_sap || ''"
           @change="(e: any) => selecionarExameDaFila(e.target.value)"
           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-semibold"
         >
@@ -109,6 +110,47 @@
             {{ ex.codigo_sap }} (#{{ ex.codigo_solicitacao }}) — {{ ex.nome_paciente }} [{{ ex.atribuido_para || 'S/ Atrib.' }}]
           </option>
         </select>
+      </div>
+    </div>
+
+    <!-- Lista Visível de Amostras Vindas da Recepção -->
+    <div v-if="filaFiltradaPorProfissional.length > 0" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase text-slate-700">
+          📋 Lista de Amostras da Recepção / Bancadas ({{ filaFiltradaPorProfissional.length }})
+        </h2>
+        <span class="text-[11px] text-slate-500">Clique em uma amostra para abrir na bancada</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-44 overflow-y-auto pr-1">
+        <button
+          v-for="ex in filaFiltradaPorProfissional"
+          :key="`card-${ex.codigo_sap}`"
+          type="button"
+          @click="selecionarExameDaFila(ex.codigo_sap)"
+          :class="[
+            'text-left p-3 rounded-xl border transition text-xs space-y-1',
+            exameAtivo?.codigo_sap === ex.codigo_sap
+              ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500/40 shadow-sm'
+              : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+          ]"
+        >
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono font-extrabold text-blue-900">{{ ex.codigo_sap }}</span>
+            <span
+              class="px-1.5 py-0.5 rounded text-[10px] font-bold"
+              :class="ex.etapa_atual === 'Macroscopia' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'"
+            >
+              {{ ex.etapa_atual }}
+            </span>
+          </div>
+          <p class="font-bold text-slate-800 truncate">{{ ex.nome_paciente }}</p>
+          <div class="flex items-center justify-between text-[10px] text-slate-500">
+            <span>#{{ ex.codigo_solicitacao }}</span>
+            <span :class="ex.retirado_recepcao ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'">
+              {{ ex.retirado_recepcao ? '✅ Retirado' : '🔒 Pendente' }}
+            </span>
+          </div>
+        </button>
       </div>
     </div>
 
