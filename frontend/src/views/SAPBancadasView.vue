@@ -580,17 +580,36 @@
                 <input v-model="formProc.marcador_ihq" type="text" placeholder="Ex: HER2, p63, Ki-67..." class="w-full border rounded px-3 py-1.5 bg-white" />
               </div>
             </div>
+            <p class="text-[11px] text-slate-500">
+              Fluxo sequencial: <strong>Iniciar Tecidos → Gerar Blocos → Registrar Corte & Lâminas → Coloração & Liberação → Enviar para Microscopia</strong>
+            </p>
             <div class="flex flex-wrap gap-2">
-              <button @click="executarProcessamento('INICIAR_PROCESSAMENTO')" class="bg-indigo-700 text-white font-bold px-3 py-2 rounded-lg">
+              <button
+                @click="executarProcessamento('INICIAR_PROCESSAMENTO')"
+                :disabled="todosCassetesDoExame.length === 0"
+                class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3 py-2 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
                 Iniciar Tecidos
               </button>
-              <button @click="executarProcessamento('GERAR_BLOCOS')" class="bg-amber-600 text-white font-bold px-3 py-2 rounded-lg">
+              <button
+                @click="executarProcessamento('GERAR_BLOCOS')"
+                :disabled="!procTecidosIniciados"
+                class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-2 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
                 Gerar Blocos
               </button>
-              <button @click="executarProcessamento('CORTE_GERAR_LAMINAS')" class="bg-blue-700 text-white font-bold px-3 py-2 rounded-lg">
+              <button
+                @click="executarProcessamento('CORTE_GERAR_LAMINAS')"
+                :disabled="!procBlocosGerados"
+                class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3 py-2 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
                 Registrar Corte & Lâminas
               </button>
-              <button @click="executarProcessamento('COLORACAO_E_LIBERACAO')" class="bg-purple-700 text-white font-bold px-3 py-2 rounded-lg">
+              <button
+                @click="executarProcessamento('COLORACAO_E_LIBERACAO')"
+                :disabled="!procLaminasCortadas"
+                class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-3 py-2 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
                 Coloração & Liberação Técnica
               </button>
             </div>
@@ -599,13 +618,15 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <button
               @click="executarProcessamento('ENVIAR_MICROSCOPIA')"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition">
+              :disabled="!procColoracaoLiberada"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition disabled:opacity-40 disabled:cursor-not-allowed">
               🔬 Confirmar Identidade das Lâminas e Enviar para Microscopia
             </button>
 
             <button
               @click="executarProcessamento('ARQUIVAR_BLOCOS')"
-              class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition">
+              :disabled="!procBlocosGerados"
+              class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed">
               🗄️ Confirmar Identidade e Arquivar Blocos de Parafina
             </button>
           </div>
@@ -1234,6 +1255,29 @@ const todosCassetesDoExame = computed(() => {
   }
   return lista
 })
+
+const todasLaminasDoExame = computed(() => {
+  const lista: any[] = []
+  for (const c of todosCassetesDoExame.value) {
+    for (const b of c.blocos || []) {
+      for (const l of b.laminas || []) {
+        lista.push(l)
+      }
+    }
+  }
+  return lista
+})
+
+const procTecidosIniciados = computed(() =>
+  todosCassetesDoExame.value.some((c: any) => c.processamento_iniciado) ||
+  (exameAtivo.value?.quantidade_blocos || 0) > 0
+)
+
+const procBlocosGerados = computed(() => (exameAtivo.value?.quantidade_blocos || 0) > 0)
+const procLaminasCortadas = computed(() => (exameAtivo.value?.quantidade_laminas || 0) > 0)
+const procColoracaoLiberada = computed(() =>
+  todasLaminasDoExame.value.some((l: any) => l.liberada_tecnica)
+)
 
 const carregarCatalogos = async () => {
   try {
