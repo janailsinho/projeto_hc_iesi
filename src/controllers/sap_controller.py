@@ -1277,6 +1277,15 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
     if not exame or not frasco:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame ou frasco não encontrado.")
 
+    cassetes_do_exame = list(
+        (await db.execute(select(CasseteSAP).where(CasseteSAP.exame_id == exame.id))).scalars().all()
+    )
+    if not exame.retirado_recepcao and len(cassetes_do_exame) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Confirme a retirada física da Recepção (Login + Senha) antes de registrar a Macroscopia.",
+        )
+
     exame.descricao_macroscopica = descricao_macro
     exame.mascara_macroscopia = dados.get("mascara_macroscopia") or exame.mascara_macroscopia
     exame.atribuido_para = dados.get("atribuido_para") or exame.atribuido_para or operador
@@ -1287,9 +1296,6 @@ async def registrar_macroscopia_e_cassetes(dados: Dict[str, Any], db: AsyncSessi
     frasco.status_frasco = "Clivado na Macroscopia"
 
     # Reunião 2 (pág. 27): letras sequenciais em TODO o exame (se Amostra 1 usou A e B, Amostra 2 começa na C!)
-    cassetes_do_exame = list(
-        (await db.execute(select(CasseteSAP).where(CasseteSAP.exame_id == exame.id))).scalars().all()
-    )
     offset_letra = len(cassetes_do_exame)
     novos_cassetes: List[Dict[str, Any]] = []
 

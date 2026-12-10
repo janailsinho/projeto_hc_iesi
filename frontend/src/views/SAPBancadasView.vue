@@ -216,10 +216,30 @@
 
       <!-- Coluna Direita (2/3): Operações da Bancada Selecionada -->
       <div class="lg:col-span-2 space-y-6">
+        <div
+          v-if="!retiradaConfirmada"
+          class="p-4 bg-amber-50 border-2 border-amber-400 rounded-2xl text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div>
+            <strong class="text-sm block">🔒 Retirada na Recepção Pendente</strong>
+            Antes de iniciar qualquer etapa nas bancadas, confirme quem retirou a amostra física da Recepção (Login + Senha).
+          </div>
+          <button
+            @click="modalRetiradaAberto = true"
+            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg shrink-0"
+          >
+            🔑 Confirmar Retirada Agora
+          </button>
+        </div>
+
         <!-- =============================================================== -->
         <!-- BANCADA 1.3: MACROSCOPIA (RF013 a RF018 + Reunião 2 págs. 25-35) -->
         <!-- =============================================================== -->
-        <div v-if="abaSetor === 'MACRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
+        <div
+          v-if="abaSetor === 'MACRO'"
+          :class="{ 'opacity-50 pointer-events-none select-none': !retiradaConfirmada }"
+          class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs"
+        >
           <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-extrabold text-blue-900">Bancada de Macroscopia (Técnicos: Biópsias Simples | Residentes: Peças Oncológicas)</h2>
@@ -347,7 +367,11 @@
         <!-- =============================================================== -->
         <!-- BANCADA: PROCESSAMENTO TÉCNICO                                  -->
         <!-- =============================================================== -->
-        <div v-if="abaSetor === 'PROC'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
+        <div
+          v-if="abaSetor === 'PROC'"
+          :class="{ 'opacity-50 pointer-events-none select-none': !retiradaConfirmada }"
+          class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs"
+        >
           <div class="border-b pb-3">
             <h2 class="text-base font-extrabold text-indigo-900">Bancada de Processamento Técnico (Visão Direta de Cassetes e Colorações)</h2>
             <p class="text-slate-500">
@@ -464,7 +488,11 @@
         <!-- =============================================================== -->
         <!-- BANCADA: MICROSCOPIA, PAINEL IHQ E LAUDOS                       -->
         <!-- =============================================================== -->
-        <div v-if="abaSetor === 'MICRO'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs">
+        <div
+          v-if="abaSetor === 'MICRO'"
+          :class="{ 'opacity-50 pointer-events-none select-none': !retiradaConfirmada }"
+          class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5 text-xs"
+        >
           <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-extrabold text-purple-900">Microscopia, Quebra-Cabeça de Anticorpos (IHQ) e Liberação Staff</h2>
@@ -983,6 +1011,16 @@ const catalogos = ref<any>({
 })
 
 const novaMascara = ref({ titulo: '', texto: '' })
+
+const retiradaConfirmada = computed(() => {
+  if (!exameAtivo.value) return false
+  return Boolean(
+    exameAtivo.value.retirado_recepcao ||
+    (exameAtivo.value.quantidade_cassetes || 0) > 0 ||
+    (exameAtivo.value.quantidade_blocos || 0) > 0 ||
+    (exameAtivo.value.quantidade_laminas || 0) > 0
+  )
+})
 
 const formRetirada = ref({
   login_tecnico: 'tecnico.macro1',
