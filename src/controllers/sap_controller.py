@@ -1115,15 +1115,15 @@ async def confirmar_envio_macroscopia(dados: Dict[str, Any], db: AsyncSession) -
         )
 
     exame.etapa_atual = "Macroscopia"
-    db.add(
-        MovimentacaoSAP(
-            exame_id=exame.id,
-            codigo_sap=exame.codigo_sap,
-            etapa="Recepção / Triagem",
-            acao="Recebimento confirmado e amostra encaminhada para a Macroscopia.",
-            perfil_usuario=perfil,
-            operador=operador,
-        )
+    await _registrar_movimentacao(
+        db=db,
+        exame_id=exame.id,
+        codigo_subproduto=exame.codigo_sap,
+        tipo_subproduto="EXAME",
+        etapa="Recepção / Triagem",
+        acao="Recebimento confirmado e amostra encaminhada para a Macroscopia.",
+        perfil=perfil,
+        operador=operador,
     )
     await db.commit()
     return await montar_visao_unificada_exame(exame, db)
