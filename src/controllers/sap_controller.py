@@ -760,21 +760,6 @@ async def registrar_recebimento(
                 detail="As amostras selecionadas já foram recebidas anteriormente no SAP ou não correspondem ao tipo selecionado.",
             )
 
-        # Regra HC-UFPE (Reunião 3 — Daniel & Jaque): NÃO existe recebimento parcial.
-        # Se faltou 1 frasco (ex: vieram 2 de 3), a recepção deve rejeitar/devolver a solicitação.
-        if len(amostras_selecionadas) < len(amostras_pendentes_esperadas):
-            faltantes = [
-                f"#{a['numero_amostra']}" for a in amostras_pendentes_esperadas
-                if str(a["numero_amostra"]) not in amostras_marcadas
-            ]
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=(
-                    f"Recebimento parcial não é permitido no SAP/HC-UFPE (amostra(s) faltante(s): {', '.join(faltantes)}). "
-                    "Confira todos os frascos ou registre uma Não Conformidade / Devolução com o motivo 'Faltou uma amostra'."
-                ),
-            )
-
         # Permite sobrescrever a descrição individual do material por amostra se editada na conferência
         descricoes_custom = dados.get("descricoes_amostras") or {}
         amostras_input = [

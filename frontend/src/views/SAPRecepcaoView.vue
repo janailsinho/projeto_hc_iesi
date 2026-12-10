@@ -374,25 +374,10 @@
               </div>
             </div>
 
-            <div v-if="isRecebimentoParcial" class="p-3 bg-rose-50 border border-rose-300 rounded-lg text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <strong>🚫 Recebimento Parcial Não Permitido (Regra HC-UFPE):</strong>
-                Foram selecionadas {{ amostrasMarcadas.length }} de {{ amostrasPendentesEsperadas.length }} amostra(s) esperada(s).
-                Se faltou algum frasco ou há divergência, devolva a solicitação registrando Não Conformidade.
-              </div>
-              <button
-                type="button"
-                @click="abrirRejeicaoFaltaAmostra"
-                class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-3 py-1.5 rounded-lg shrink-0"
-              >
-                Devolver (Faltou Amostra)
-              </button>
-            </div>
-
             <div class="flex justify-end pt-2 border-t border-slate-200">
               <button
                 @click="confirmarRecebimentoHC"
-                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0 || isRecebimentoParcial"
+                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0"
                 class="w-full sm:w-auto px-6 py-3 rounded-xl text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700">
                 ✅ Confirmar Recebimento ({{ amostrasMarcadas.length }} amostra[s]) e Gerar Código {{ prefixoFiltroSelecionado || solicitacaoEncontrada.prefixo_sugerido }}
               </button>
@@ -834,12 +819,6 @@ const todasAmostrasSelecionadas = computed(() => {
   return pendentes.every((a: any) => amostrasMarcadas.value.includes(String(a.numero_amostra)))
 })
 
-const isRecebimentoParcial = computed(() => {
-  const pendentes = amostrasPendentesEsperadas.value
-  if (pendentes.length === 0 || amostrasMarcadas.value.length === 0) return false
-  return amostrasMarcadas.value.length < pendentes.length
-})
-
 const alternarTodasAmostras = (ev: Event) => {
   const checked = (ev.target as HTMLInputElement).checked
   if (checked) {
@@ -850,9 +829,6 @@ const alternarTodasAmostras = (ev: Event) => {
 }
 
 const abrirRejeicaoFaltaAmostra = () => {
-  if (isRecebimentoParcial.value) {
-    formRejeicao.value.motivo_padrao = 'Faltou uma amostra (quantidade incompleta de frascos)'
-  }
   modalRejeicaoAberto.value = true
 }
 
