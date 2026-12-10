@@ -66,8 +66,15 @@
     <div v-if="exameRecemGerado" class="p-5 bg-emerald-50 border-2 border-emerald-500 text-emerald-950 rounded-xl shadow-sm space-y-4">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span class="text-xs font-extrabold uppercase bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded">
-            Recebimento Concluído & Encaminhado para {{ exameRecemGerado.etapa_atual }}
+          <span
+            class="text-xs font-extrabold uppercase px-2 py-0.5 rounded"
+            :class="exameRecemGerado.etapa_atual === 'Recepção / Triagem' ? 'bg-amber-200 text-amber-950' : 'bg-emerald-200 text-emerald-900'"
+          >
+            {{
+              exameRecemGerado.etapa_atual === 'Recepção / Triagem'
+                ? 'Código Gerado — Aguardando Confirmação para Macroscopia'
+                : `Recebimento Concluído & Encaminhado para ${exameRecemGerado.etapa_atual}`
+            }}
           </span>
           <h3 class="text-xl font-extrabold mt-1">
             Código SAP Gerado: <span class="font-mono text-blue-900">{{ exameRecemGerado.codigo_sap }}</span>
@@ -90,7 +97,14 @@
             title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
             ↩️ Cancelar Recebimento / Devolver ao Setor
           </button>
+          <button
+            v-if="exameRecemGerado.etapa_atual === 'Recepção / Triagem'"
+            @click="confirmarEnvioParaMacro(exameRecemGerado)"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
+            ✅ Confirmar e Enviar para Macroscopia
+          </button>
           <router-link
+            v-else
             to="/bancadas"
             class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
             Ir para Macroscopia →
@@ -859,6 +873,7 @@ const confirmarRecebimentoHC = async () => {
       motivo_urgencia: motivoUrgencia.value || undefined,
       suspeita_neoplasia: flagNeoplasia.value,
       observacao_recepcao: observacaoRecepcao.value,
+      enviar_macroscopia: false,
       perfil_usuario: perfilAtivo.value,
       operador: 'recepcionista.hc'
     }
@@ -901,6 +916,7 @@ const confirmarRecebimentoSUS = async () => {
         municipio_origem: formSUS.value.municipio_origem
       },
       amostras_sus,
+      enviar_macroscopia: false,
       perfil_usuario: perfilAtivo.value,
       operador: 'recepcionista.sus'
     })
@@ -953,6 +969,22 @@ const reverterRecebimentoAtual = async (exame: any) => {
     await carregarRejeicoes()
   } catch (err: any) {
     erroRecebimento.value = err.response?.data?.detail || 'Não foi possível reverter o recebimento.'
+  }
+}
+
+const confirmarEnvioParaMacro = async (exame: any) => {
+  if (!exame) return
+  erroRecebimento.value = ''
+  try {
+    const res = await api.post('/api/sap/confirmar-envio-macro', {
+      exame_id: exame.id,
+      codigo_sap: exame.codigo_sap,
+      perfil_usuario: perfilAtivo.value,
+      operador: 'recepcionista.hc'
+    })
+    exameRecemGerado.value = res.data.exame
+  } catch (err: any) {
+    erroRecebimento.value = err.response?.data?.detail || 'Não foi possível confirmar o envio para a Macroscopia.'
   }
 }
 

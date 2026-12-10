@@ -1108,6 +1108,42 @@ async def reverter_recebimento_recepcao(dados: Dict[str, Any], db: AsyncSession)
     }
 
 
+async def confirmar_envio_macroscopia(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
+    """Confirma o recebimento após geração de código/etiquetas e encaminha o exame para a Macroscopia."""
+    exame_id = dados.get("exame_id")
+    codigo_sap = dados.get("codigo_sap")
+    operador = (dados.get("operador") or "recepcionista.sap").strip()
+    perfil = (dados.get("perfil_usuario") or "Recepcionista").strip()
+
+    stmt = select(ExameSAP)
+    if exame_id:
+        stmt = stmt.where(ExameSAP.id == int(exame_id))
+    else:
+        stmt = stmt.where(ExameSAP.codigo_sap == str(codigo_sap))
+    exame = (await db.execute(stmt)).scalar_one_or_none()
+    if not exame:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame não encontrado.")
+    if exame.status_exame in ("CONCLUIDO", "CANCELADO"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Exame concluído ou cancelado não pode ser encaminhado para a Macroscopia.",
+        )
+
+    exame.etapa_atual = "Macroscopia"
+    db.add(
+        MovimentacaoSAP(
+            exame_id=exame.id,
+            codigo_sap=exame.codigo_sap,
+            etapa="Recepção / Triagem",
+            acao="Recebimento confirmado e amostra encaminhada para a Macroscopia.",
+            perfil_usuario=perfil,
+            operador=operador,
+        )
+    )
+    await db.commit()
+    return await montar_visao_unificada_exame(exame, db)
+
+
 async def autenticar_retirada_e_atribuir_macro(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
     """
     Reunião 2 (págs. 19-20 e 23-24):

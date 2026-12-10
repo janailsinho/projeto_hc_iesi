@@ -127,6 +127,13 @@ class ReverterRecebimentoRequest(BaseModel):
     operador: Optional[str] = "recepcionista.sap"
 
 
+class ConfirmarEnvioMacroRequest(BaseModel):
+    exame_id: Optional[int] = None
+    codigo_sap: Optional[str] = None
+    operador: Optional[str] = "recepcionista.sap"
+    perfil_usuario: Optional[str] = "Recepcionista"
+
+
 class RetiradaAtribuicaoRequest(BaseModel):
     exame_id: int
     login_tecnico: Optional[str] = None
@@ -305,6 +312,30 @@ async def reverter_recebimento_endpoint(
         ip_origem=request.client.host if request.client else None,
     )
     return res
+
+
+@router.post("/confirmar-envio-macro")
+async def confirmar_envio_macro_endpoint(
+    dados: ConfirmarEnvioMacroRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_app_db_session),
+) -> Dict[str, Any]:
+    """Confirma o recebimento na Recepção e encaminha o exame para a Macroscopia."""
+    visao = await sap_controller.confirmar_envio_macroscopia(dados.model_dump(), db)
+    await registrar_auditoria(
+        db=db,
+        usuario=dados.operador or "recepcionista.sap",
+        categoria="NEGOCIO_CLINICO",
+        acao="CONFIRMAR_ENVIO_MACROSCOPIA",
+        recurso=f"exame:{visao['codigo_sap']}",
+        dados_anteriores={"etapa_atual": "Recepção / Triagem"},
+        dados_novos={"etapa_atual": visao["etapa_atual"]},
+        ip_origem=request.client.host if request.client else None,
+    )
+    return {
+        "mensagem": f"Exame {visao['codigo_sap']} confirmado e encaminhado para a Macroscopia.",
+        "exame": visao,
+    }
 
 
 @router.post("/macroscopia/retirada-atribuicao")
