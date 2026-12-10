@@ -10,29 +10,29 @@
     <!-- Menu Lateral Esquerdo (Drawer sobreposto no celular / Fixo retrátil no desktop) -->
     <aside
       :class="[
-        'bg-neutral-900 text-white transition-all duration-300 flex flex-col justify-between shadow-xl z-40',
+        'bg-slate-900 text-white transition-all duration-300 flex flex-col justify-between shadow-xl z-40',
         'fixed inset-y-0 left-0 md:static',
         isMobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0',
         isSidebarOpen ? 'md:w-64' : 'md:w-20'
       ]"
     >
       <div>
-        <div class="flex items-center justify-between gap-3 p-4 border-b border-neutral-800">
+        <div class="flex items-center justify-between gap-3 p-4 border-b border-slate-700/80">
           <div class="flex items-center gap-3">
             <button
               @click="toggleSidebar"
-              class="text-gray-300 hover:text-white focus:outline-none p-1 rounded-lg hover:bg-neutral-800 transition"
+              class="text-slate-300 hover:text-white focus:outline-none p-1 rounded-lg hover:bg-slate-800 transition"
               title="Alternar Menu"
             >
               <CubeTransparentIcon class="w-6 h-6" />
             </button>
-            <span v-if="isSidebarOpen || isMobileMenuOpen" class="font-extrabold text-base tracking-wide leading-tight text-emerald-400">
+            <span v-if="isSidebarOpen || isMobileMenuOpen" class="font-extrabold text-base tracking-wide leading-tight text-sky-400">
               {{ SYSTEM_TITLE }}
             </span>
           </div>
           <button
             @click="isMobileMenuOpen = false"
-            class="md:hidden text-gray-400 hover:text-white text-lg font-bold px-2"
+            class="md:hidden text-slate-400 hover:text-white text-lg font-bold px-2"
           >
             ✕
           </button>
@@ -43,8 +43,8 @@
           <router-link
             to="/sap"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-emerald-300 font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
+            active-class="bg-slate-800 text-sky-400 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-sky-300 transition-colors"
           >
             <BeakerIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Painel SAP</span>
@@ -54,8 +54,8 @@
             v-if="podeVerRecepcao"
             to="/recepcao"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-emerald-300 font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
+            active-class="bg-slate-800 text-sky-400 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-sky-300 transition-colors"
           >
             <ClipboardDocumentCheckIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Recepção / Triagem</span>
@@ -65,8 +65,8 @@
             v-if="podeVerBancadas"
             to="/bancadas"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-emerald-300 font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
+            active-class="bg-slate-800 text-sky-400 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-sky-300 transition-colors"
           >
             <CpuChipIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Bancadas (Macro/Proc/Micro)</span>
@@ -75,8 +75,8 @@
           <router-link
             to="/acervo"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-emerald-300 font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
+            active-class="bg-slate-800 text-sky-400 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-sky-300 transition-colors"
           >
             <MagnifyingGlassCircleIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Acervo, QR & Impressoras</span>
@@ -86,8 +86,8 @@
             v-if="podeVerConfiguracoes"
             to="/configuracoes"
             @click="isMobileMenuOpen = false"
-            active-class="bg-neutral-800 text-emerald-300 font-semibold"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-400 hover:bg-neutral-800 hover:text-emerald-300 transition-colors"
+            active-class="bg-slate-800 text-sky-400 font-semibold"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-sky-300 transition-colors"
           >
             <Cog6ToothIcon class="w-5 h-5 shrink-0" />
             <span v-if="isSidebarOpen || isMobileMenuOpen" class="text-sm">Configurações</span>
@@ -95,8 +95,8 @@
         </nav>
       </div>
 
-      <div v-if="isSidebarOpen || isMobileMenuOpen" class="p-4 border-t border-neutral-800 text-[11px] text-gray-400">
-        <p class="font-semibold text-gray-300">Framework SETISD</p>
+      <div v-if="isSidebarOpen || isMobileMenuOpen" class="p-4 border-t border-slate-700/80 text-[11px] text-slate-400">
+        <p class="font-semibold text-slate-200">Framework SETISD</p>
         <p>SISPATO v{{ APP_VERSION }} | HC-UFPE</p>
       </div>
     </aside>
@@ -163,10 +163,10 @@
       </main>
 
       <!-- Barra de Navegação Inferior Rápida para Celular / Tablet Vertical (RNF008) -->
-      <nav class="md:hidden fixed bottom-0 inset-x-0 bg-neutral-900 text-gray-300 border-t border-neutral-800 flex justify-around z-20 h-14 text-[10px] font-semibold">
+      <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-slate-300 border-t border-slate-700/80 flex justify-around z-20 h-14 text-[10px] font-semibold">
         <router-link
           to="/sap"
-          active-class="text-emerald-400 bg-neutral-800"
+          active-class="text-sky-400 bg-slate-800"
           class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <BeakerIcon class="w-5 h-5" />
@@ -175,7 +175,7 @@
         <router-link
           v-if="podeVerRecepcao"
           to="/recepcao"
-          active-class="text-emerald-400 bg-neutral-800"
+          active-class="text-sky-400 bg-slate-800"
           class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <ClipboardDocumentCheckIcon class="w-5 h-5" />
@@ -184,7 +184,7 @@
         <router-link
           v-if="podeVerBancadas"
           to="/bancadas"
-          active-class="text-emerald-400 bg-neutral-800"
+          active-class="text-sky-400 bg-slate-800"
           class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <CpuChipIcon class="w-5 h-5" />
@@ -192,7 +192,7 @@
         </router-link>
         <router-link
           to="/acervo"
-          active-class="text-emerald-400 bg-neutral-800"
+          active-class="text-sky-400 bg-slate-800"
           class="flex-1 flex flex-col items-center justify-center gap-0.5"
         >
           <MagnifyingGlassCircleIcon class="w-5 h-5" />
