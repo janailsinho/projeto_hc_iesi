@@ -62,87 +62,6 @@
       {{ erroRecebimento }}
     </div>
 
-    <!-- CARD DE SUCESSO: ETIQUETAS INDIVIDUAIS (NORMA ZERO) + FICHA DE TRABALHO ÚNICA -->
-    <div v-if="exameRecemGerado" class="p-5 bg-emerald-50 border-2 border-emerald-500 text-emerald-950 rounded-xl shadow-sm space-y-4">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <span
-            class="text-xs font-extrabold uppercase px-2 py-0.5 rounded"
-            :class="exameRecemGerado.etapa_atual === 'Recepção / Triagem' ? 'bg-amber-200 text-amber-950' : 'bg-emerald-200 text-emerald-900'"
-          >
-            {{
-              exameRecemGerado.etapa_atual === 'Recepção / Triagem'
-                ? 'Código Gerado — Aguardando Confirmação para Macroscopia'
-                : `Recebimento Concluído & Encaminhado para ${exameRecemGerado.etapa_atual}`
-            }}
-          </span>
-          <h3 class="text-xl font-extrabold mt-1">
-            Código SAP Gerado: <span class="font-mono text-blue-900">{{ exameRecemGerado.codigo_sap }}</span>
-            <span v-if="exameRecemGerado.urgente" class="ml-2 px-2 py-0.5 bg-red-600 text-white text-xs rounded">URGENTE</span>
-          </h3>
-          <p class="text-xs text-slate-700 mt-0.5">
-            QR Code: <code class="bg-white px-2 py-0.5 rounded border font-mono">{{ exameRecemGerado.qr_code }}</code> • Solicitação #{{ exameRecemGerado.codigo_solicitacao }}
-            <span v-if="exameRecemGerado.exame_origem_codigo"> • Vínculo: <strong>{{ exameRecemGerado.exame_origem_codigo }}</strong></span>
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button
-            @click="modalFichaAberta = true"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            🖨️ Imprimir Ficha de Trabalho (Única da Recepção)
-          </button>
-          <button
-            @click="reverterRecebimentoAtual(exameRecemGerado)"
-            class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition"
-            title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
-            ↩️ Cancelar Recebimento / Devolver ao Setor
-          </button>
-          <button
-            v-if="exameRecemGerado.etapa_atual === 'Recepção / Triagem'"
-            @click="confirmarEnvioParaMacro(exameRecemGerado)"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            ✅ Confirmar e Enviar para Macroscopia
-          </button>
-          <router-link
-            v-else
-            to="/bancadas"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            Ir para Macroscopia →
-          </router-link>
-        </div>
-      </div>
-
-      <!-- Impressão Individual de Etiqueta por Frasco (Pedido de Rodolfo na reunião pág. 19 + Norma Zero Jaque) -->
-      <div class="bg-white p-4 rounded-xl border border-emerald-200">
-        <h4 class="text-xs font-bold uppercase text-slate-700 mb-2">
-          🏷️ Etiquetas Térmicas Zebra/Argox por Frasco (Norma Zero: Nome do Paciente + Prontuário/Nasc) — Reimprima individualmente se rasgar/molhar:
-        </h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div
-            v-for="etq in exameRecemGerado.etiquetas_frascos"
-            :key="etq.qr_code"
-            class="p-3 bg-slate-50 rounded-lg border border-slate-300 text-xs flex flex-col justify-between gap-2"
-          >
-            <div>
-              <div class="flex justify-between font-mono font-extrabold text-blue-900">
-                <span>{{ exameRecemGerado.codigo_sap }} (Frasco #{{ etq.numero_amostra }})</span>
-                <span>AGHU #{{ exameRecemGerado.codigo_solicitacao }}</span>
-              </div>
-              <p class="font-bold text-slate-900 mt-1">Pac: {{ etq.nome_paciente }}</p>
-              <p class="text-[11px] text-slate-600">{{ etq.segundo_identificador }}</p>
-              <p class="text-[11px] text-emerald-800 font-semibold mt-1">Mat: {{ etq.descricao_material }}</p>
-              <p class="font-mono text-[10px] text-slate-500 mt-1">QR: {{ etq.qr_code }} | Bip: {{ etq.codigo_bipagem }}</p>
-            </div>
-            <button
-              @click="etiquetaSelecionadaZPL = etq"
-              class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 rounded text-xs transition">
-              🖨️ Imprimir Somente Etiqueta #{{ etq.numero_amostra }} (ZPL)
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- ======================================================================= -->
     <!-- ABA 1: PEÇA INTERNA HC (INTEGRAÇÃO AGHU + BIPADOR 7 OU 10 DÍGITOS)     -->
     <!-- ======================================================================= -->
@@ -467,6 +386,91 @@
       </div>
     </div>
 
+    <!-- CARD DE SUCESSO: ETIQUETAS INDIVIDUAIS (NORMA ZERO) + FICHA DE TRABALHO ÚNICA -->
+    <div
+      v-if="exameRecemGerado && (abaAtiva === 'HC' || abaAtiva === 'SUS')"
+      ref="cardCodigoGerado"
+      class="p-5 bg-emerald-50 border-2 border-emerald-500 text-emerald-950 rounded-xl shadow-sm space-y-4"
+    >
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <span
+            class="text-xs font-extrabold uppercase px-2 py-0.5 rounded"
+            :class="exameRecemGerado.etapa_atual === 'Recepção / Triagem' ? 'bg-amber-200 text-amber-950' : 'bg-emerald-200 text-emerald-900'"
+          >
+            {{
+              exameRecemGerado.etapa_atual === 'Recepção / Triagem'
+                ? 'Código Gerado — Aguardando Confirmação para Macroscopia'
+                : `Recebimento Concluído & Encaminhado para ${exameRecemGerado.etapa_atual}`
+            }}
+          </span>
+          <h3 class="text-xl font-extrabold mt-1">
+            Código SAP Gerado: <span class="font-mono text-blue-900">{{ exameRecemGerado.codigo_sap }}</span>
+            <span v-if="exameRecemGerado.urgente" class="ml-2 px-2 py-0.5 bg-red-600 text-white text-xs rounded">URGENTE</span>
+          </h3>
+          <p class="text-xs text-slate-700 mt-0.5">
+            QR Code: <code class="bg-white px-2 py-0.5 rounded border font-mono">{{ exameRecemGerado.qr_code }}</code> • Solicitação #{{ exameRecemGerado.codigo_solicitacao }}
+            <span v-if="exameRecemGerado.exame_origem_codigo"> • Vínculo: <strong>{{ exameRecemGerado.exame_origem_codigo }}</strong></span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            @click="modalFichaAberta = true"
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
+            🖨️ Imprimir Ficha de Trabalho (Única da Recepção)
+          </button>
+          <button
+            @click="reverterRecebimentoAtual(exameRecemGerado)"
+            class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition"
+            title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
+            ↩️ Cancelar Recebimento / Devolver ao Setor
+          </button>
+          <button
+            v-if="exameRecemGerado.etapa_atual === 'Recepção / Triagem'"
+            @click="confirmarEnvioParaMacro(exameRecemGerado)"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
+            ✅ Confirmar e Enviar para Macroscopia
+          </button>
+          <router-link
+            v-else
+            to="/bancadas"
+            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
+            Ir para Macroscopia →
+          </router-link>
+        </div>
+      </div>
+
+      <!-- Impressão Individual de Etiqueta por Frasco -->
+      <div class="bg-white p-4 rounded-xl border border-emerald-200">
+        <h4 class="text-xs font-bold uppercase text-slate-700 mb-2">
+          🏷️ Etiquetas Térmicas Zebra/Argox por Frasco (Norma Zero: Nome do Paciente + Prontuário/Nasc) — Reimprima individualmente se rasgar/molhar:
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div
+            v-for="etq in exameRecemGerado.etiquetas_frascos"
+            :key="etq.qr_code"
+            class="p-3 bg-slate-50 rounded-lg border border-slate-300 text-xs flex flex-col justify-between gap-2"
+          >
+            <div>
+              <div class="flex justify-between font-mono font-extrabold text-blue-900">
+                <span>{{ exameRecemGerado.codigo_sap }} (Frasco #{{ etq.numero_amostra }})</span>
+                <span>AGHU #{{ exameRecemGerado.codigo_solicitacao }}</span>
+              </div>
+              <p class="font-bold text-slate-900 mt-1">Pac: {{ etq.nome_paciente }}</p>
+              <p class="text-[11px] text-slate-600">{{ etq.segundo_identificador }}</p>
+              <p class="text-[11px] text-emerald-800 font-semibold mt-1">Mat: {{ etq.descricao_material }}</p>
+              <p class="font-mono text-[10px] text-slate-500 mt-1">QR: {{ etq.qr_code }} | Bip: {{ etq.codigo_bipagem }}</p>
+            </div>
+            <button
+              @click="etiquetaSelecionadaZPL = etq"
+              class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 rounded text-xs transition">
+              🖨️ Imprimir Somente Etiqueta #{{ etq.numero_amostra }} (ZPL)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ======================================================================= -->
     <!-- ABA 3: RELAÇÃO DE AMOSTRAS REJEITADAS / DEVOLVIDAS                      -->
     <!-- ======================================================================= -->
@@ -700,7 +704,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
@@ -725,6 +729,7 @@ const flagUrgente = ref<boolean>(false)
 const motivoUrgencia = ref<string>('')
 const erroRecebimento = ref<string>('')
 const exameRecemGerado = ref<any>(null)
+const cardCodigoGerado = ref<HTMLElement | null>(null)
 
 const motivosRejeicao = ref<string[]>([])
 const listaRejeicoes = ref<any[]>([])
@@ -857,6 +862,8 @@ const confirmarRecebimentoHC = async () => {
     exameRecemGerado.value = res.data.exame
     await consultarSolicitacaoCSV()
     exameRecemGerado.value = res.data.exame
+    await nextTick()
+    cardCodigoGerado.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err: any) {
     erroRecebimento.value = err.response?.data?.detail || 'Falha ao registrar o recebimento da amostra.'
   }
@@ -897,6 +904,8 @@ const confirmarRecebimentoSUS = async () => {
       operador: 'recepcionista.sus'
     })
     exameRecemGerado.value = res.data.exame
+    await nextTick()
+    cardCodigoGerado.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err: any) {
     erroRecebimento.value = err.response?.data?.detail || 'Erro ao registrar recebimento externo SUS.'
   }
@@ -959,6 +968,8 @@ const confirmarEnvioParaMacro = async (exame: any) => {
       operador: 'recepcionista.hc'
     })
     exameRecemGerado.value = res.data.exame
+    await nextTick()
+    cardCodigoGerado.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err: any) {
     erroRecebimento.value = err.response?.data?.detail || 'Não foi possível confirmar o envio para a Macroscopia.'
   }
