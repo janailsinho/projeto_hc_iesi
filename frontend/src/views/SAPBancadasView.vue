@@ -376,23 +376,23 @@
           </div>
 
           <div class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+              <div class="min-w-0">
                 <label class="font-bold text-slate-700 block mb-1">1. Selecionar Amostra / Frasco Físico:</label>
-                <select v-model="formMacro.frasco_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
+                <select v-model="formMacro.frasco_id" class="w-full min-w-0 border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold">
                   <option v-for="f in exameAtivo.arvore_subprodutos" :key="f.id" :value="f.id">
                     Amostra #{{ f.numero_amostra }} — {{ f.descricao_material }} ({{ f.cassetes?.length || 0 }} cassete[s])
                   </option>
                 </select>
               </div>
 
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">2. Selecionar Máscara Padronizada de Laudo Macroscópico:</label>
-                <div class="flex gap-1.5">
+              <div class="min-w-0">
+                <label class="font-bold text-slate-700 block mb-1">2. Máscara Padronizada de Laudo Macroscópico:</label>
+                <div class="flex items-center gap-1.5 min-w-0">
                   <select
                     v-model="formMacro.mascara_selecionada"
                     @change="aplicarMascaraMacroscopia"
-                    class="flex-1 border border-blue-300 rounded-lg px-3 py-2 bg-blue-50/50 font-semibold text-blue-950"
+                    class="flex-1 min-w-0 w-full border border-blue-300 rounded-lg px-3 py-2 bg-blue-50/50 font-semibold text-blue-950"
                   >
                     <option value="">-- Escolher máscara / carimbo padrão --</option>
                     <option v-for="m in catalogos.mascaras_macroscopia" :key="m.id" :value="m.id">
@@ -402,7 +402,7 @@
                   <button
                     type="button"
                     @click="modalNovaMascara = true"
-                    class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-2 rounded-lg"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-2 rounded-lg shrink-0 whitespace-nowrap"
                     title="Cadastrar nova máscara de macroscopia">
                     + Máscara
                   </button>
