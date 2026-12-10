@@ -351,28 +351,13 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="pt-1">
               <div class="flex items-center gap-2">
                 <input type="checkbox" id="checkOncoPage" v-model="flagNeoplasia" class="h-4 w-4 text-purple-600 rounded" />
                 <label for="checkOncoPage" class="font-bold text-purple-900 cursor-pointer">
                   🎗️ Suspeita Oncológica (Monitorar Lei dos 60 Dias)
                 </label>
               </div>
-              <div class="flex items-center gap-2">
-                <input type="checkbox" id="checkUrgentePage" v-model="flagUrgente" class="h-4 w-4 text-red-600 rounded" />
-                <label for="checkUrgentePage" class="font-bold text-red-800 cursor-pointer">
-                  🚨 Marcar como Urgente (Congelação / Paciente com Consulta Próxima)
-                </label>
-              </div>
-            </div>
-
-            <div v-if="flagUrgente" class="pt-1">
-              <input
-                v-model="motivoUrgencia"
-                type="text"
-                placeholder="Motivo da urgência (ex: Congelação Intraoperatória, Consulta agendada na próxima semana...)"
-                class="w-full border border-red-300 rounded-lg px-3 py-1.5 bg-red-50/40 text-xs"
-              />
             </div>
 
             <div v-if="isRecebimentoParcial" class="p-3 bg-rose-50 border border-rose-300 rounded-lg text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
