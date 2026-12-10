@@ -1028,13 +1028,27 @@
     <div v-if="modalNovaMascara" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
         <h3 class="text-base font-extrabold text-blue-900">+ Cadastrar Nova Máscara de Macroscopia</h3>
+
+        <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5">
+          <label class="font-bold text-blue-950 block">Importar de PDF (opcional — extrai o texto para a máscara):</label>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            @change="importarMascaraDePDF"
+            :disabled="extraindoPdfMascara"
+            class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer"
+          />
+          <p v-if="extraindoPdfMascara" class="text-blue-700 font-semibold">Lendo PDF e traduzindo para máscara...</p>
+          <p v-if="erroPdfMascara" class="text-rose-700 font-semibold">{{ erroPdfMascara }}</p>
+        </div>
+
         <div>
           <label class="font-bold block mb-1">Título da Máscara (Ex: Biópsia de Pele / Vesícula Biliar):</label>
           <input v-model="novaMascara.titulo" type="text" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div>
           <label class="font-bold block mb-1">Texto Padrão do Carimbo Macroscópico:</label>
-          <textarea v-model="novaMascara.texto" rows="3" class="w-full border rounded-lg p-2.5"></textarea>
+          <textarea v-model="novaMascara.texto" rows="4" class="w-full border rounded-lg p-2.5"></textarea>
         </div>
         <div class="flex justify-end gap-2">
           <button @click="modalNovaMascara = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Cancelar</button>
@@ -1138,6 +1152,8 @@ const catalogos = ref<any>({
 })
 
 const novaMascara = ref({ titulo: '', texto: '' })
+const extraindoPdfMascara = ref(false)
+const erroPdfMascara = ref('')
 
 const retiradaConfirmada = computed(() => {
   if (!exameAtivo.value) return false
@@ -1249,7 +1265,34 @@ const adicionarNovaMascaraLocal = () => {
   formMacro.value.mascara_selecionada = id
   formMacro.value.descricao_macroscopica = novaMascara.value.texto
   novaMascara.value = { titulo: '', texto: '' }
+  erroPdfMascara.value = ''
   modalNovaMascara.value = false
+}
+
+const importarMascaraDePDF = async (ev: Event) => {
+  const input = ev.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  erroPdfMascara.value = ''
+  extraindoPdfMascara.value = true
+  try {
+    const formData = new FormData()
+    formData.append('arquivo', file)
+    const res = await api.post('/api/sap/macroscopia/extrair-mascara-pdf', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    if (!novaMascara.value.titulo.trim() && res.data.titulo) {
+      novaMascara.value.titulo = res.data.titulo
+    }
+    if (res.data.texto) {
+      novaMascara.value.texto = res.data.texto
+    }
+  } catch (err: any) {
+    erroPdfMascara.value = err.response?.data?.detail || 'Erro ao traduzir o PDF para máscara.'
+  } finally {
+    extraindoPdfMascara.value = false
+    input.value = ''
+  }
 }
 
 const adicionarAnticorpoAoPainel = () => {

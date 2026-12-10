@@ -8,7 +8,7 @@ Acervo Científico e Impressoras Térmicas Zebra/Argox (RF001 a RF055).
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Header, Query, Request, Response
+from fastapi import APIRouter, Depends, File, Header, Query, Request, Response, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -435,6 +435,15 @@ async def identificar_frasco_macro_endpoint(
     """Identifica o frasco na Macroscopia por QR Code, bipagem ou nº de solicitação (RF013)."""
     exame = await sap_controller.identificar_frasco_macroscopia(dados.codigo, dados.operador or "macroscopista", db)
     return {"exame": exame}
+
+
+@router.post("/macroscopia/extrair-mascara-pdf")
+async def extrair_mascara_pdf_endpoint(
+    arquivo: UploadFile = File(...),
+) -> Dict[str, Any]:
+    """Extrai o texto de um PDF enviado para preencher uma nova máscara de macroscopia."""
+    conteudo = await arquivo.read()
+    return sap_controller.extrair_mascara_de_pdf(conteudo, arquivo.filename or "")
 
 
 @router.post("/macroscopia/registrar")

@@ -1129,6 +1129,53 @@ async def confirmar_envio_macroscopia(dados: Dict[str, Any], db: AsyncSession) -
     return await montar_visao_unificada_exame(exame, db)
 
 
+def extrair_mascara_de_pdf(conteudo_pdf: bytes, nome_arquivo: str = "") -> Dict[str, Any]:
+    """Extrai texto de um arquivo PDF e estrutura título e carimbo para cadastro de máscara macroscópica."""
+    import io
+    import re
+    from pypdf import PdfReader
+
+    if not conteudo_pdf:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="O arquivo PDF enviado está vazio.",
+        )
+
+    try:
+        reader = PdfReader(io.BytesIO(conteudo_pdf))
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Não foi possível ler o arquivo PDF. Verifique se é um PDF válido.",
+        )
+
+    paginas_texto = [(page.extract_text() or "").strip() for page in reader.pages]
+    texto_bruto = "\n".join(p for p in paginas_texto if p).strip()
+    if not texto_bruto:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Não foi possível extrair texto deste PDF (verifique se possui texto selecionável).",
+        )
+
+    linhas = [re.sub(r"\s+", " ", ln).strip() for ln in texto_bruto.splitlines()]
+    linhas_validas = [ln for ln in linhas if ln]
+
+    titulo_base = re.sub(r"\.pdf$", "", (nome_arquivo or "").strip(), flags=re.IGNORECASE)
+    if linhas_validas and len(linhas_validas[0]) <= 80:
+        titulo = linhas_validas[0]
+        corpo_linhas = linhas_validas[1:] if len(linhas_validas) > 1 else linhas_validas
+    else:
+        titulo = titulo_base or "Máscara Importada de PDF"
+        corpo_linhas = linhas_validas
+
+    texto_final = "\n".join(corpo_linhas).strip()
+    return {
+        "titulo": titulo[:120],
+        "texto": texto_final,
+        "paginas": len(reader.pages),
+    }
+
+
 async def autenticar_retirada_e_atribuir_macro(dados: Dict[str, Any], db: AsyncSession) -> Dict[str, Any]:
     """
     Reunião 2 (págs. 19-20 e 23-24):
