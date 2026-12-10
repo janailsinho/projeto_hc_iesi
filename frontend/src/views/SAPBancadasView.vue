@@ -121,32 +121,40 @@
         </h2>
         <span class="text-[11px] text-slate-500">Clique em uma amostra para abrir na bancada</span>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-44 overflow-y-auto pr-1">
+      <div class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
         <button
           v-for="ex in filaFiltradaPorProfissional"
           :key="`card-${ex.codigo_sap}`"
           type="button"
           @click="selecionarExameDaFila(ex.codigo_sap)"
           :class="[
-            'text-left p-3 rounded-xl border transition text-xs space-y-1',
+            'w-full text-left px-3.5 py-2.5 rounded-xl border transition text-xs flex flex-wrap items-center justify-between gap-2',
             exameAtivo?.codigo_sap === ex.codigo_sap
               ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-500/40 shadow-sm'
+              : (ex.sigla_exame === 'CO' || ex.urgente)
+              ? 'bg-red-50/70 border-red-300 hover:bg-red-100/70'
               : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
           ]"
         >
-          <div class="flex items-center justify-between gap-1">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
             <span class="font-mono font-extrabold text-blue-900">{{ ex.codigo_sap }}</span>
             <span
-              class="px-1.5 py-0.5 rounded text-[10px] font-bold"
+              v-if="ex.sigla_exame === 'CO' || ex.urgente"
+              class="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-extrabold uppercase rounded"
+            >
+              🚨 CO / Urgente
+            </span>
+            <span class="font-bold text-slate-800 truncate">{{ ex.nome_paciente }}</span>
+            <span class="text-[11px] text-slate-500">(#{{ ex.codigo_solicitacao }})</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-bold"
               :class="ex.etapa_atual === 'Macroscopia' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'"
             >
               {{ ex.etapa_atual }}
             </span>
-          </div>
-          <p class="font-bold text-slate-800 truncate">{{ ex.nome_paciente }}</p>
-          <div class="flex items-center justify-between text-[10px] text-slate-500">
-            <span>#{{ ex.codigo_solicitacao }}</span>
-            <span :class="ex.retirado_recepcao ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'">
+            <span :class="ex.retirado_recepcao ? 'text-emerald-700 font-bold text-[11px]' : 'text-amber-700 font-bold text-[11px]'">
               {{ ex.retirado_recepcao ? '✅ Retirado' : '🔒 Pendente' }}
             </span>
           </div>
@@ -1107,8 +1115,14 @@ const formMicro = ref({
 })
 
 const filaFiltradaPorProfissional = computed(() => {
-  if (!filtroProfissional.value) return filaRecebidos.value
-  return filaRecebidos.value.filter((e: any) => e.atribuido_para === filtroProfissional.value)
+  const base = !filtroProfissional.value
+    ? [...filaRecebidos.value]
+    : filaRecebidos.value.filter((e: any) => e.atribuido_para === filtroProfissional.value)
+  return base.sort((a: any, b: any) => {
+    const aCO = a.sigla_exame === 'CO' || a.urgente ? 1 : 0
+    const bCO = b.sigla_exame === 'CO' || b.urgente ? 1 : 0
+    return bCO - aCO
+  })
 })
 
 const todosCassetesDoExame = computed(() => {
