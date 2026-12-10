@@ -40,19 +40,19 @@
     <!-- Abas das 3 Etapas Laboratoriais -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
       <button
-        @click="abaSetor = 'MACRO'"
+        @click="selecionarAbaSetor('MACRO')"
         :class="abaSetor === 'MACRO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
         🔪 Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
       </button>
       <button
-        @click="abaSetor = 'PROC'"
+        @click="selecionarAbaSetor('PROC')"
         :class="abaSetor === 'PROC' ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
         🧪 Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
       </button>
       <button
-        @click="abaSetor === 'MICRO'"
+        @click="selecionarAbaSetor('MICRO')"
         :class="abaSetor === 'MICRO' ? 'bg-purple-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
         🔬 Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
@@ -1192,9 +1192,15 @@ const formMicro = ref({
 })
 
 const filaFiltradaPorProfissional = computed(() => {
+  const porSetor = filaRecebidos.value.filter((e: any) => {
+    const etapa = e.etapa_atual || ''
+    if (abaSetor.value === 'MACRO') return etapa === 'Macroscopia' || etapa === 'Recepção / Triagem'
+    if (abaSetor.value === 'PROC') return etapa === 'Processamento Técnico'
+    return etapa === 'Microscopia' || etapa === 'Revisão Patologista' || etapa === 'Concluído / Laudo Liberado'
+  })
   const base = !filtroProfissional.value
-    ? [...filaRecebidos.value]
-    : filaRecebidos.value.filter((e: any) => e.atribuido_para === filtroProfissional.value)
+    ? porSetor
+    : porSetor.filter((e: any) => e.atribuido_para === filtroProfissional.value)
   return base.sort((a: any, b: any) => {
     const aCO = a.sigla_exame === 'CO' || a.urgente ? 1 : 0
     const bCO = b.sigla_exame === 'CO' || b.urgente ? 1 : 0
@@ -1284,6 +1290,13 @@ const confirmarRetiradaAtribuicao = async () => {
   } catch (err: any) {
     mensagemErro.value = err.response?.data?.detail || 'Falha ao autenticar retirada.'
   }
+}
+
+const selecionarAbaSetor = (setor: 'MACRO' | 'PROC' | 'MICRO') => {
+  abaSetor.value = setor
+  exameAtivo.value = null
+  mensagemSucesso.value = ''
+  mensagemErro.value = ''
 }
 
 const voltarParaLista = () => {
