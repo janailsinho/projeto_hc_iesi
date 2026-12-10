@@ -113,15 +113,15 @@
       </div>
     </div>
 
-    <!-- Lista Visível de Amostras Vindas da Recepção -->
-    <div v-if="filaFiltradaPorProfissional.length > 0" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
+    <!-- NÍVEL 1: Lista Visível de Amostras Vindas da Recepção -->
+    <div v-if="!exameAtivo && filaFiltradaPorProfissional.length > 0" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-extrabold uppercase text-slate-700">
           📋 Lista de Amostras da Recepção / Bancadas ({{ filaFiltradaPorProfissional.length }})
         </h2>
-        <span class="text-[11px] text-slate-500">Clique em uma amostra para abrir na bancada</span>
+        <span class="text-[11px] text-slate-500">Clique em uma amostra para continuar</span>
       </div>
-      <div class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+      <div class="flex flex-col gap-2 max-h-[28rem] overflow-y-auto pr-1">
         <button
           v-for="ex in filaFiltradaPorProfissional"
           :key="`card-${ex.codigo_sap}`"
@@ -170,18 +170,109 @@
       ⚠️ {{ mensagemErro }}
     </div>
 
-    <!-- Estado Vazio -->
-    <div v-if="!exameAtivo" class="bg-white p-10 rounded-xl border border-slate-200 text-center space-y-2">
-      <p class="text-base font-bold text-slate-700">Nenhum exame selecionado na bancada</p>
+    <!-- Estado Vazio (quando não há amostras na lista) -->
+    <div v-if="!exameAtivo && filaFiltradaPorProfissional.length === 0" class="bg-white p-10 rounded-xl border border-slate-200 text-center space-y-2">
+      <p class="text-base font-bold text-slate-700">Nenhuma amostra encontrada na fila</p>
       <p class="text-xs text-slate-500">
-        Bipe o QR Code do frasco/cassete/lâmina acima ou selecione um dos exames recebidos na caixa de seleção.
+        Bipe o QR Code do frasco/cassete/lâmina acima ou receba uma amostra na Recepção.
       </p>
     </div>
 
     <!-- ======================================================================= -->
-    <!-- PAINEL DE TRABALHO DO EXAME IDENTIFICADO                                -->
+    <!-- NÍVEL 2: CONFIRMAÇÃO DE RETIRADA NA RECEPÇÃO (ANTES DA BANCADA)         -->
     <!-- ======================================================================= -->
-    <div v-if="exameAtivo" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div v-if="exameAtivo && !retiradaConfirmada" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-indigo-200 space-y-5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-indigo-700 block">Etapa de Custódia — Retirada na Recepção</span>
+          <h2 class="text-lg font-extrabold text-slate-900">
+            🔐 Confirmar Retirada ({{ exameAtivo.codigo_sap }})
+            <span v-if="exameAtivo.sigla_exame === 'CO' || exameAtivo.urgente" class="ml-2 px-2 py-0.5 bg-red-600 text-white text-[10px] rounded uppercase">🚨 CO / Urgente</span>
+          </h2>
+        </div>
+        <button
+          type="button"
+          @click="voltarParaLista"
+          class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition"
+        >
+          ← Voltar para a Lista
+        </button>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+        <p class="font-bold text-slate-800 text-sm">{{ exameAtivo.nome_paciente }} (Pront: {{ exameAtivo.prontuario_paciente || 'SUS' }})</p>
+        <p class="text-slate-600">Solicitação AGHU: #{{ exameAtivo.codigo_solicitacao }} • {{ exameAtivo.tipo_exame }} • Etapa: <strong>{{ exameAtivo.etapa_atual }}</strong></p>
+        <p class="text-slate-500">{{ exameAtivo.informacoes_clinicas || 'Sem informações clínicas adicionais.' }}</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Profissional que Está Retirando na Recepção (Login):</label>
+          <select v-model="formRetirada.login_tecnico" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
+            <option v-for="prof in catalogos.equipe_macroscopia" :key="prof.login" :value="prof.login">
+              {{ prof.login }} — {{ prof.nome }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Senha Corporativa para Assinar a Retirada:</label>
+          <input
+            v-model="formRetirada.senha_tecnico"
+            type="password"
+            placeholder="Digite sua senha para confirmar a retirada..."
+            class="w-full border rounded-lg px-3 py-2"
+          />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Atribuir Análise Macroscópica para:</label>
+          <select v-model="formRetirada.atribuido_para" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
+            <option v-for="prof in catalogos.equipe_macroscopia" :key="prof.login" :value="prof.login">
+              {{ prof.nome }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button
+          type="button"
+          @click="voltarParaLista"
+          class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-semibold"
+        >
+          ← Voltar
+        </button>
+        <button
+          type="button"
+          @click="confirmarRetiradaAtribuicao"
+          class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow"
+        >
+          ✅ Autenticar Retirada e Abrir Bancada
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- NÍVEL 3: PAINEL DE TRABALHO DO EXAME IDENTIFICADO (BANCADA)             -->
+    <!-- ======================================================================= -->
+    <div v-if="exameAtivo && retiradaConfirmada" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-sm text-xs">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="voltarParaLista"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition"
+          >
+            ← Voltar para a Lista de Amostras
+          </button>
+          <span class="font-mono font-extrabold text-blue-900">{{ exameAtivo.codigo_sap }}</span>
+          <span class="text-slate-600 font-semibold">— {{ exameAtivo.nome_paciente }}</span>
+        </div>
+        <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 rounded-full font-bold text-[11px]">
+          ✅ Retirado por {{ exameAtivo.retirado_por || 'Equipe SAP' }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Coluna Esquerda (1/3): Resumo Clínico, Retirada Autenticada + Árvore Hierárquica -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <div class="border-b pb-3">
@@ -266,21 +357,6 @@
 
       <!-- Coluna Direita (2/3): Operações da Bancada Selecionada -->
       <div class="lg:col-span-2 space-y-6">
-        <div
-          v-if="!retiradaConfirmada"
-          class="p-4 bg-amber-50 border-2 border-amber-400 rounded-2xl text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <div>
-            <strong class="text-sm block">🔒 Retirada na Recepção Pendente</strong>
-            Antes de iniciar qualquer etapa nas bancadas, confirme quem retirou a amostra física da Recepção (Login + Senha).
-          </div>
-          <button
-            @click="modalRetiradaAberto = true"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg shrink-0"
-          >
-            🔑 Confirmar Retirada Agora
-          </button>
-        </div>
 
         <!-- =============================================================== -->
         <!-- BANCADA 1.3: MACROSCOPIA (RF013 a RF018 + Reunião 2 págs. 25-35) -->
@@ -1020,6 +1096,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
@@ -1209,13 +1286,16 @@ const confirmarRetiradaAtribuicao = async () => {
   }
 }
 
+const voltarParaLista = () => {
+  exameAtivo.value = null
+  mensagemSucesso.value = ''
+  mensagemErro.value = ''
+}
+
 const carregarFilaRecebidos = async () => {
   try {
     const res = await api.get('/api/sap/exames', { params: { limite: 50, somente_ativos: false } })
     filaRecebidos.value = (res.data.exames || []).filter((e: any) => e.recebido_no_sap)
-    if (!exameAtivo.value && filaRecebidos.value.length > 0) {
-      await selecionarExameDaFila(filaRecebidos.value[0].codigo_sap)
-    }
   } catch {
     // ignore
   }
