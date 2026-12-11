@@ -700,6 +700,54 @@
             </button>
           </div>
 
+          <!-- Navegação Sequencial em 3 Níveis na Microscopia -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              type="button"
+              @click="microEtapa = 1"
+              :class="[
+                'px-3 py-2.5 rounded-xl border text-left font-bold text-xs transition flex items-center justify-between',
+                microEtapa === 1
+                  ? 'bg-blue-800 text-white border-blue-900 shadow'
+                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+              ]"
+            >
+              <span>1. Laudo Prévio & IHQ</span>
+              <CheckCircleIcon v-if="microLaudoSalvo" class="w-4 h-4 shrink-0" />
+            </button>
+            <button
+              type="button"
+              @click="microEtapa = 2"
+              :disabled="!microLaudoSalvo"
+              :class="[
+                'px-3 py-2.5 rounded-xl border text-left font-bold text-xs transition flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
+                microEtapa === 2
+                  ? 'bg-indigo-800 text-white border-indigo-900 shadow'
+                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+              ]"
+            >
+              <span>2. Revisão do Staff</span>
+              <LockClosedIcon v-if="!microLaudoSalvo" class="w-4 h-4 shrink-0" />
+              <CheckCircleIcon v-else-if="microRevisaoAprovada" class="w-4 h-4 shrink-0" />
+            </button>
+            <button
+              type="button"
+              @click="microEtapa = 3"
+              :disabled="!microRevisaoAprovada"
+              :class="[
+                'px-3 py-2.5 rounded-xl border text-left font-bold text-xs transition flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
+                microEtapa === 3
+                  ? 'bg-emerald-700 text-white border-emerald-800 shadow'
+                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+              ]"
+            >
+              <span>3. Liberação Oficial & Arquivo</span>
+              <LockClosedIcon v-if="!microRevisaoAprovada" class="w-4 h-4 shrink-0" />
+              <CheckCircleIcon v-else-if="exameAtivo.concluido" class="w-4 h-4 shrink-0" />
+            </button>
+          </div>
+
+          <div v-if="microEtapa === 1" class="space-y-5">
           <!-- Alerta de Devolução para Correção pelo Staff -->
           <div
             v-if="exameAtivo.status_revisao_patologista === 'REPROVADO'"
@@ -880,42 +928,27 @@
                 ></textarea>
               </div>
             </div>
-            <button
-              @click="executarMicroscopia('SALVAR_LAUDO_PREVIO')"
-              class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg transition inline-flex items-center gap-1.5">
-              <DocumentCheckIcon class="w-4 h-4 shrink-0" />
-              Salvar Laudo Prévio (Mantém Aberto para Revisão do Staff)
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                @click="executarMicroscopia('SALVAR_LAUDO_PREVIO')"
+                class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg transition inline-flex items-center gap-1.5">
+                <DocumentCheckIcon class="w-4 h-4 shrink-0" />
+                Salvar Laudo Prévio e Avançar para Revisão
+              </button>
+              <button
+                v-if="microLaudoSalvo"
+                type="button"
+                @click="microEtapa = 2"
+                class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold px-3.5 py-2 rounded-lg border border-indigo-300"
+              >
+                Ir para Revisão do Staff →
+              </button>
+            </div>
           </div>
 
-          <!-- Bloco do Médico Patologista: Revisão, Complementos/IHQ e Liberação -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-800">2. Revisão da Preceptoria / Staff</h3>
-              <input
-                v-model="formMicro.observacao_revisao"
-                type="text"
-                placeholder="Observações da correção do Staff..."
-                class="w-full border rounded-lg px-3 py-1.5 bg-white"
-              />
-              <div class="flex flex-wrap gap-2">
-                <button
-                  @click="formMicro.decisao = 'APROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
-                  class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
-                  <HandThumbUpIcon class="w-3.5 h-3.5 shrink-0" />
-                  Aprovar Laudo Prévio
-                </button>
-                <button
-                  @click="formMicro.decisao = 'REPROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
-                  class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
-                  <HandThumbDownIcon class="w-3.5 h-3.5 shrink-0" />
-                  Devolver p/ Correção
-                </button>
-              </div>
-            </div>
-
-            <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
-              <h3 class="font-bold text-amber-950">3. Solicitar Mais Reações IHQ ou Novos Cortes</h3>
+          <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
+            <h3 class="font-bold text-amber-950">Solicitar Mais Reações IHQ ou Novos Cortes</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
               <select v-model="formMicro.tipo_pedido" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="IHQ">IHQ — Solicitar Imuno-histoquímica (90% pedida pelo Patologista)</option>
                 <option value="NOVO_CORTE">Novo Corte / Mais Reações no Mesmo Bloco</option>
@@ -930,20 +963,98 @@
               />
               <button
                 @click="executarMicroscopia('SOLICITAR_COMPLEMENTO')"
-                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 rounded-lg inline-flex items-center justify-center gap-1.5">
+                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 px-3 rounded-lg inline-flex items-center justify-center gap-1.5">
                 <ArrowPathIcon class="w-4 h-4 shrink-0" />
                 Enviar Pedido para o Laboratório Técnico
               </button>
             </div>
           </div>
+          </div>
 
-          <!-- Liberação Oficial (Bloqueada para Residente — Reunião 2 págs. 10-11 e Liberação Independente HP / IHQ pág. 39) -->
-          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-300 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-emerald-950">
-                  4. Liberação Oficial pelo Staff (Patologista) — HP e IHQ Independentes
-                </h3>
+          <!-- ETAPA 2: Revisão da Preceptoria / Staff -->
+          <div v-if="microEtapa === 2" class="space-y-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-800">Resumo do Laudo Prévio para Revisão</span>
+                <button
+                  type="button"
+                  @click="microEtapa = 1"
+                  class="px-3 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs"
+                >
+                  ← Voltar e Editar Laudo Prévio
+                </button>
+              </div>
+              <p class="text-slate-700"><strong>Conclusão Diagnóstica:</strong> {{ formMicro.diagnostico_associado || 'Não informada' }}</p>
+              <p class="text-slate-700 whitespace-pre-wrap bg-white p-3 rounded-lg border border-slate-200">{{ formMicro.laudo_previo || 'Sem texto registrado.' }}</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <h3 class="font-bold text-slate-800">Revisão da Preceptoria / Staff</h3>
+                <input
+                  v-model="formMicro.observacao_revisao"
+                  type="text"
+                  placeholder="Observações da correção do Staff..."
+                  class="w-full border rounded-lg px-3 py-1.5 bg-white"
+                />
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    @click="formMicro.decisao = 'APROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                    <HandThumbUpIcon class="w-3.5 h-3.5 shrink-0" />
+                    Aprovar Laudo Prévio
+                  </button>
+                  <button
+                    @click="formMicro.decisao = 'REPROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
+                    class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                    <HandThumbDownIcon class="w-3.5 h-3.5 shrink-0" />
+                    Devolver p/ Correção
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
+                <h3 class="font-bold text-amber-950">Solicitar Mais Reações IHQ ou Novos Cortes</h3>
+                <select v-model="formMicro.tipo_pedido" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                  <option value="IHQ">IHQ — Solicitar Imuno-histoquímica (90% pedida pelo Patologista)</option>
+                  <option value="NOVO_CORTE">Novo Corte / Mais Reações no Mesmo Bloco</option>
+                  <option value="COLORACAO_ESPECIAL">Coloração Especial (Giemsa, Perls, PAS, Ziehl)</option>
+                  <option value="REVISAO_MACRO">Revisão de Peça na Macroscopia</option>
+                </select>
+                <input
+                  v-model="formMicro.marcadores"
+                  type="text"
+                  placeholder="Anticorpos / Coloração solicitada (ex: +3 anticorpos: CD20, CD3, BCL2)..."
+                  class="w-full border rounded-lg px-2.5 py-1.5 bg-white"
+                />
+                <button
+                  @click="executarMicroscopia('SOLICITAR_COMPLEMENTO')"
+                  class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 rounded-lg inline-flex items-center justify-center gap-1.5">
+                  <ArrowPathIcon class="w-4 h-4 shrink-0" />
+                  Enviar Pedido para o Laboratório Técnico
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ETAPA 3: Liberação Oficial pelo Staff (Patologista) -->
+          <div v-if="microEtapa === 3" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+              <span class="font-semibold text-slate-700">Laudo prévio aprovado pelo Staff — pronto para liberação oficial e arquivo.</span>
+              <button
+                type="button"
+                @click="microEtapa = 2"
+                class="px-3 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs"
+              >
+                ← Voltar para Revisão
+              </button>
+            </div>
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-300 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-bold text-emerald-950">
+                    Liberação Oficial pelo Staff (Patologista) — HP e IHQ Independentes
+                  </h3>
                 <p class="text-[11px] text-emerald-800">
                   O laudo sai com o nome do <strong>Staff Patologista</strong> e do <strong>Residente</strong> que atuou no caso. O Histopatológico e a Imuno-histoquímica podem ser liberados de forma independente.
                 </p>
@@ -990,6 +1101,7 @@
                 </button>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1257,6 +1369,7 @@ import {
 
 const authStore = useAuthStore()
 const abaSetor = ref<'MACRO' | 'PROC' | 'MICRO'>('MACRO')
+const microEtapa = ref<1 | 2 | 3>(1)
 const perfilAtivo = ref(
   authStore.isAuthenticated && !authStore.isAdmin && authStore.perfilSap !== 'Visitante (Modo Demo)'
     ? authStore.perfilSap
@@ -1394,6 +1507,18 @@ const procColoracaoLiberada = computed(() =>
   todasLaminasDoExame.value.some((l: any) => l.liberada_tecnica)
 )
 
+const microLaudoSalvo = computed(() =>
+  Boolean(exameAtivo.value?.laudo_previo_residente) ||
+  exameAtivo.value?.etapa_atual === 'Revisão Patologista' ||
+  exameAtivo.value?.status_revisao_patologista === 'APROVADO' ||
+  Boolean(exameAtivo.value?.concluido)
+)
+
+const microRevisaoAprovada = computed(() =>
+  exameAtivo.value?.status_revisao_patologista === 'APROVADO' ||
+  Boolean(exameAtivo.value?.concluido)
+)
+
 const carregarCatalogos = async () => {
   try {
     const res = await api.get('/api/sap/catalogos-laboratorio')
@@ -1527,6 +1652,13 @@ const sincronizarFormularioComExame = (ex: any) => {
   formMicro.value.laudo_previo = ex.laudo_previo_residente || ''
   formMicro.value.diagnostico_associado = ex.diagnostico_associado || ''
   painelAnticorpos.value = Array.isArray(ex.painel_anticorpos) ? [...ex.painel_anticorpos] : []
+  if (ex.concluido || ex.status_revisao_patologista === 'APROVADO') {
+    microEtapa.value = 3
+  } else if ((ex.etapa_atual === 'Revisão Patologista' || ex.laudo_previo_residente) && ex.status_revisao_patologista !== 'REPROVADO') {
+    microEtapa.value = 2
+  } else {
+    microEtapa.value = 1
+  }
 }
 
 const identificarSubproduto = async () => {
@@ -1647,6 +1779,11 @@ const executarMicroscopia = async (acao: string) => {
     })
     sincronizarFormularioComExame(res.data.exame)
     mensagemSucesso.value = res.data.mensagem
+    if (acao === 'SALVAR_LAUDO_PREVIO') {
+      microEtapa.value = 2
+    } else if (acao === 'REVISAR_PATOLOGISTA') {
+      microEtapa.value = formMicro.value.decisao === 'APROVADO' ? 3 : 1
+    }
     await carregarFilaRecebidos()
   } catch (err: any) {
     mensagemErro.value = err.response?.data?.detail || 'Erro na operação de Microscopia.'
