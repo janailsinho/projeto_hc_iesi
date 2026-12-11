@@ -10,14 +10,6 @@
           SISPATO — Monitoramento em Tempo Real de Amostras, Subprodutos, Laudos Prévios, SISCAN e Prazos Legais
         </p>
       </div>
-
-      <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
-        <button
-          @click="carregarDados()"
-          class="justify-center bg-blue-700 hover:bg-blue-800 text-white font-medium px-3.5 py-2 rounded-lg shadow transition flex items-center gap-2 text-xs sm:text-sm">
-          🔄 Atualizar Painel
-        </button>
-      </div>
     </header>
 
     <!-- Indicadores / KPIs Estratégicos (2 colunas no celular, 6 no desktop) -->
