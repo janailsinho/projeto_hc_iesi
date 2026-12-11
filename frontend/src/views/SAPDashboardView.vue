@@ -484,7 +484,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import api from '../services/api'
 import {
   ArchiveBoxIcon,
@@ -554,7 +554,27 @@ const abrirDetalhes = async (exame: any) => {
   }
 }
 
+let intervaloPainel: ReturnType<typeof setInterval> | null = null
+
+const atualizarSeVisivel = () => {
+  if (document.visibilityState === 'visible' && !carregando.value) {
+    carregarDados()
+  }
+}
+
 onMounted(() => {
   carregarDados()
+  window.addEventListener('focus', atualizarSeVisivel)
+  document.addEventListener('visibilitychange', atualizarSeVisivel)
+  intervaloPainel = setInterval(atualizarSeVisivel, 15000)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('focus', atualizarSeVisivel)
+  document.removeEventListener('visibilitychange', atualizarSeVisivel)
+  if (intervaloPainel) {
+    clearInterval(intervaloPainel)
+    intervaloPainel = null
+  }
 })
 </script>
