@@ -347,65 +347,74 @@
         <h2 class="text-base font-bold text-slate-800 border-b pb-2">
           2. Dados da Peça Externa SUS e Geração de Protocolo SAP
         </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="font-bold text-slate-700 block mb-1">Tipo de Exame SAP:</label>
-            <select v-model="formSUS.prefixo_exame" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="HP">HP — Histopatológico</option>
-              <option value="CCV">CCV — Citologia Cérvico-Vaginal (Preventivo)</option>
-              <option value="CG">CG — Citopatologia Geral</option>
-              <option value="IHQ">IHQ — Imuno-histoquímica (Bloco Externo)</option>
-            </select>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-700">
+              Frascos / Amostras Recebidas ({{ formSUS.frascos.length }}):
+            </label>
+            <button
+              type="button"
+              @click="adicionarFrascoSUS"
+              class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg font-bold text-[11px] transition"
+            >
+              + Adicionar Frasco
+            </button>
           </div>
-          <div>
-            <label class="font-bold text-slate-700 block mb-1">Estágio Físico na Entrada:</label>
-            <select v-model="formSUS.estagio_entrada" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="Peça a Fresco / Formol (Para Macroscopia)">Frasco em Formol (Para Macroscopia)</option>
-              <option value="Bloco de Parafina Externo (Para Recorte/IHQ)">Bloco de Parafina Externo (Para Recorte/IHQ)</option>
-              <option value="Lâmina Pronta (Para Revisão/Microscopia)">Lâmina Externa (Para Revisão)</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="font-bold text-slate-700">
-                Frascos / Amostras Recebidas ({{ formSUS.frascos.length }}):
-              </label>
-              <button
-                type="button"
-                @click="adicionarFrascoSUS"
-                class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg font-bold text-[11px] transition"
-              >
-                + Adicionar Frasco
-              </button>
-            </div>
-            <div class="space-y-2">
-              <div
-                v-for="(_, idx) in formSUS.frascos"
-                :key="`frasco-sus-${idx}`"
-                class="flex items-center gap-2"
-              >
-                <span class="px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-lg font-mono font-bold text-slate-700 shrink-0">
-                  Frasco #{{ idx + 1 }}
+
+          <div class="space-y-3">
+            <div
+              v-for="(frasco, idx) in formSUS.frascos"
+              :key="`frasco-sus-${idx}`"
+              class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5"
+            >
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 bg-slate-200 text-slate-800 rounded font-mono font-bold text-[11px]">
+                  Frasco / Amostra #{{ idx + 1 }}
                 </span>
-                <input
-                  v-model="formSUS.frascos[idx]"
-                  type="text"
-                  :placeholder="`Descrição do material do Frasco #${idx + 1}...`"
-                  class="w-full border rounded-lg px-3 py-2"
-                />
                 <button
                   v-if="formSUS.frascos.length > 1"
                   type="button"
                   @click="removerFrascoSUS(idx)"
-                  class="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold shrink-0"
+                  class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px]"
                   title="Remover frasco"
                 >
                   Remover
                 </button>
               </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Tipo de Exame SAP:</label>
+                  <select v-model="frasco.prefixo_exame" class="w-full border rounded-lg px-3 py-2 bg-white">
+                    <option value="HP">HP — Histopatológico</option>
+                    <option value="CCV">CCV — Citologia Cérvico-Vaginal (Preventivo)</option>
+                    <option value="CG">CG — Citopatologia Geral</option>
+                    <option value="IHQ">IHQ — Imuno-histoquímica (Bloco Externo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Estágio Físico na Entrada:</label>
+                  <select v-model="frasco.estagio_entrada" class="w-full border rounded-lg px-3 py-2 bg-white">
+                    <option value="Peça a Fresco / Formol (Para Macroscopia)">Frasco em Formol (Para Macroscopia)</option>
+                    <option value="Bloco de Parafina Externo (Para Recorte/IHQ)">Bloco de Parafina Externo (Para Recorte/IHQ)</option>
+                    <option value="Lâmina Pronta (Para Revisão/Microscopia)">Lâmina Externa (Para Revisão)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Descrição do Material:</label>
+                <input
+                  v-model="frasco.descricao_material"
+                  type="text"
+                  :placeholder="`Descrição do material do Frasco #${idx + 1}...`"
+                  class="w-full border rounded-lg px-3 py-2 bg-white"
+                />
+              </div>
             </div>
           </div>
-          <div class="sm:col-span-2">
+
+          <div>
             <label class="font-bold text-slate-700 block mb-1">Informações Clínicas / Hipótese Diagnóstica:</label>
             <textarea v-model="formSUS.informacoes_clinicas" rows="2" placeholder="Resumo clínico da guia SIA/SUS..." class="w-full border rounded-lg px-3 py-2"></textarea>
           </div>
@@ -426,6 +435,23 @@
       ref="cardCodigoGerado"
       class="p-5 bg-emerald-50 border-2 border-emerald-500 text-emerald-950 rounded-xl shadow-sm space-y-4"
     >
+      <div v-if="abaAtiva === 'SUS' && examesSUSGerados.length > 1" class="flex flex-wrap items-center gap-2 pb-3 border-b border-emerald-200 text-xs">
+        <span class="font-bold text-emerald-900">Protocolos gerados ({{ examesSUSGerados.length }}):</span>
+        <button
+          v-for="ex in examesSUSGerados"
+          :key="ex.codigo_sap"
+          type="button"
+          @click="exameRecemGerado = ex"
+          :class="[
+            'px-3 py-1 rounded-lg font-mono font-bold border transition',
+            exameRecemGerado?.codigo_sap === ex.codigo_sap
+              ? 'bg-emerald-700 text-white border-emerald-800'
+              : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-100'
+          ]"
+        >
+          {{ ex.codigo_sap }} ({{ ex.etapa_atual }})
+        </button>
+      </div>
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <span
@@ -814,20 +840,32 @@ const formRejeicao = ref({
   setor_devolucao: 'Contínuo / Setor Solicitante'
 })
 
+interface FrascoSUSItem {
+  prefixo_exame: string
+  estagio_entrada: string
+  descricao_material: string
+}
+
+const criarFrascoSUS = (): FrascoSUSItem => ({
+  prefixo_exame: 'HP',
+  estagio_entrada: 'Peça a Fresco / Formol (Para Macroscopia)',
+  descricao_material: ''
+})
+
+const examesSUSGerados = ref<any[]>([])
+
 const formSUS = ref({
   cpf: '',
   cns: '',
   nome: '',
   data_nascimento: '',
   municipio_origem: 'Secretaria Municipal de Saúde (SUS)',
-  prefixo_exame: 'HP',
-  estagio_entrada: 'Peça a Fresco / Formol (Para Macroscopia)',
-  frascos: [''] as string[],
+  frascos: [criarFrascoSUS()] as FrascoSUSItem[],
   informacoes_clinicas: ''
 })
 
 const adicionarFrascoSUS = () => {
-  formSUS.value.frascos.push('')
+  formSUS.value.frascos.push(criarFrascoSUS())
 }
 
 const removerFrascoSUS = (idx: number) => {
@@ -946,38 +984,53 @@ const confirmarRecebimentoHC = async () => {
 const confirmarRecebimentoSUS = async () => {
   erroRecebimento.value = ''
   exameRecemGerado.value = null
+  examesSUSGerados.value = []
   try {
-    const partes = formSUS.value.frascos
-      .map(s => s.trim())
-      .filter(Boolean)
-    const listaFinal = partes.length > 0 ? partes : ['Peça Externa SUS']
-    const amostras_sus = listaFinal.map((desc, i) => ({
-      numero_amostra: String(i + 1),
-      descricao_material: desc
-    }))
-
     const dataNascFormatada = /^\d{4}-\d{2}-\d{2}$/.test(formSUS.value.data_nascimento)
       ? formSUS.value.data_nascimento.split('-').reverse().join('/')
       : formSUS.value.data_nascimento
 
-    const res = await api.post('/api/sap/receber', {
-      origem_peca: 'SUS',
-      prefixo_exame: formSUS.value.prefixo_exame,
-      estagio_entrada: formSUS.value.estagio_entrada,
-      informacoes_clinicas: formSUS.value.informacoes_clinicas,
-      paciente_sus: {
-        cpf: formSUS.value.cpf,
-        cns: formSUS.value.cns,
-        nome: formSUS.value.nome,
-        data_nascimento: dataNascFormatada,
-        municipio_origem: formSUS.value.municipio_origem
-      },
-      amostras_sus,
-      enviar_macroscopia: false,
-      perfil_usuario: perfilAtivo.value,
-      operador: 'recepcionista.sus'
+    // Agrupa frascos por (Tipo de Exame + Estágio Físico) para gerar 1 protocolo SAP por combinação distinta
+    const grupos = new Map<string, { prefixo_exame: string; estagio_entrada: string; amostras: { numero_amostra: string; descricao_material: string }[] }>()
+    formSUS.value.frascos.forEach((fr, i) => {
+      const chave = `${fr.prefixo_exame}::${fr.estagio_entrada}`
+      if (!grupos.has(chave)) {
+        grupos.set(chave, {
+          prefixo_exame: fr.prefixo_exame,
+          estagio_entrada: fr.estagio_entrada,
+          amostras: []
+        })
+      }
+      grupos.get(chave)!.amostras.push({
+        numero_amostra: String(grupos.get(chave)!.amostras.length + 1),
+        descricao_material: fr.descricao_material.trim() || `Peça Externa SUS (Frasco #${i + 1})`
+      })
     })
-    exameRecemGerado.value = res.data.exame
+
+    const criados: any[] = []
+    for (const grupo of grupos.values()) {
+      const res = await api.post('/api/sap/receber', {
+        origem_peca: 'SUS',
+        prefixo_exame: grupo.prefixo_exame,
+        estagio_entrada: grupo.estagio_entrada,
+        informacoes_clinicas: formSUS.value.informacoes_clinicas,
+        paciente_sus: {
+          cpf: formSUS.value.cpf,
+          cns: formSUS.value.cns,
+          nome: formSUS.value.nome,
+          data_nascimento: dataNascFormatada,
+          municipio_origem: formSUS.value.municipio_origem
+        },
+        amostras_sus: grupo.amostras,
+        enviar_macroscopia: false,
+        perfil_usuario: perfilAtivo.value,
+        operador: 'recepcionista.sus'
+      })
+      criados.push(res.data.exame)
+    }
+
+    examesSUSGerados.value = criados
+    exameRecemGerado.value = criados[0] || null
     await nextTick()
     cardCodigoGerado.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err: any) {
