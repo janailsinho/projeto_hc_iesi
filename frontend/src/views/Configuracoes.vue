@@ -11,7 +11,7 @@
 
       <div v-if="authStore.isAdmin" class="space-y-6">
         <p class="text-gray-600 leading-relaxed">
-          Gerencie o seu perfil corporativo, o cadastro de usuários autorizados e a atribuição de perfis de acesso (RBAC) do **Framework-SETISD-HC-UFPE**.
+          Gerenciador de perfis.
         </p>
 
         <!-- 1. Perfil do Usuário Logado -->
@@ -116,27 +116,6 @@
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <!-- 3. Guias e Exemplos de Perfis (Informativo) -->
-        <div class="p-5 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
-          <div class="flex items-center space-x-2 text-paper-text font-bold text-md border-b pb-2">
-            <ShieldCheckIcon class="h-5 w-5 text-gray-600" />
-            <span>Exemplos de Perfis Disponíveis para Atribuição</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
-            <div 
-              v-for="roleItem in availableRoles" 
-              :key="roleItem.nome"
-              class="p-3 bg-white border border-gray-200 rounded-lg space-y-1"
-            >
-              <span :class="roleItem.badgeClass" class="px-2 py-0.5 text-xs font-bold rounded">
-                {{ roleItem.nome }}
-              </span>
-              <p class="text-xs text-gray-500 pt-1 leading-relaxed">{{ roleItem.descricao }}</p>
-            </div>
           </div>
         </div>
       </div>
@@ -267,7 +246,6 @@ import api from '../services/api';
 import { 
   Cog6ToothIcon, 
   UserCircleIcon, 
-  ShieldCheckIcon, 
   UserGroupIcon, 
   UserPlusIcon, 
   UserIcon,
