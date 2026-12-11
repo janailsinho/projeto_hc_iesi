@@ -307,6 +307,21 @@
     <!-- ABA 2: PEÇA EXTERNA SUS / PREFEITURAS (RF005, RF006)                    -->
     <!-- ======================================================================= -->
     <div v-if="abaAtiva === 'SUS'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div
+        v-if="codigoSolicitacaoReaberturaSUS"
+        class="lg:col-span-2 p-3.5 bg-blue-50 border border-blue-300 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-blue-950"
+      >
+        <span>
+          <strong>Correção de Devolução:</strong> reabrindo solicitação <span class="font-mono font-bold">#{{ codigoSolicitacaoReaberturaSUS }}</span>. Ao concluir o recebimento abaixo, ela sairá da relação de rejeitadas.
+        </span>
+        <button
+          type="button"
+          @click="codigoSolicitacaoReaberturaSUS = ''"
+          class="px-2.5 py-1 bg-white border border-blue-300 rounded-lg font-semibold text-blue-900 hover:bg-blue-100"
+        >
+          Desvincular
+        </button>
+      </div>
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <h2 class="text-base font-bold text-slate-800 border-b pb-2">
           1. Identificação / Cadastro do Paciente SUS (CNS ou CPF)
@@ -559,7 +574,7 @@
               <th class="p-3">Tipo / Motivo da Não Conformidade</th>
               <th class="p-3">Responsável</th>
               <th class="p-3">Status</th>
-              <th class="p-3">Termo Impresso</th>
+              <th class="p-3">Ações / Termo</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
@@ -573,25 +588,32 @@
               </td>
               <td class="p-3">{{ rej.responsavel }}</td>
               <td class="p-3">
-                <span
-                  class="px-2 py-0.5 rounded font-bold"
-                  :class="rej.superada ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
-                >
-                  {{ rej.superada ? `Superada (${rej.data_superacao})` : 'Devolvida / Aguardando Retorno' }}
+                <span class="px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800">
+                  Devolvida / Aguardando Retorno
                 </span>
               </td>
               <td class="p-3">
-                <button
-                  @click="termoDevolucaoImpresso = rej"
-                  class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-2.5 py-1 rounded text-[11px] inline-flex items-center gap-1"
-                >
-                  <PrinterIcon class="w-3.5 h-3.5 shrink-0" />
-                  Termo Física
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="abrirAmostraRejeitada(rej)"
+                    class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-2.5 py-1 rounded text-[11px] inline-flex items-center gap-1"
+                  >
+                    Abrir p/ Corrigir
+                  </button>
+                  <button
+                    type="button"
+                    @click="termoDevolucaoImpresso = rej"
+                    class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-2.5 py-1 rounded text-[11px] inline-flex items-center gap-1"
+                  >
+                    <PrinterIcon class="w-3.5 h-3.5 shrink-0" />
+                    Termo Física
+                  </button>
+                </div>
               </td>
             </tr>
             <tr v-if="!listaRejeicoes.length">
-              <td colspan="6" class="p-6 text-center text-slate-400">Nenhuma rejeição registrada até o momento.</td>
+              <td colspan="7" class="p-6 text-center text-slate-400">Nenhuma rejeição pendente no momento.</td>
             </tr>
           </tbody>
         </table>
@@ -942,6 +964,7 @@ const formSUS = ref({
   frascos: [criarFrascoSUS()] as FrascoSUSItem[],
   informacoes_clinicas: ''
 })
+const codigoSolicitacaoReaberturaSUS = ref('')
 
 const adicionarFrascoSUS = () => {
   formSUS.value.frascos.push(criarFrascoSUS())
@@ -1052,6 +1075,7 @@ const confirmarRecebimentoHC = async () => {
     const res = await api.post('/api/sap/receber', payload)
     exameRecemGerado.value = res.data.exame
     await consultarSolicitacaoCSV()
+    await carregarRejeicoes()
     exameRecemGerado.value = res.data.exame
     await nextTick()
     cardCodigoGerado.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -1090,6 +1114,7 @@ const confirmarRecebimentoSUS = async () => {
     for (const grupo of grupos.values()) {
       const res = await api.post('/api/sap/receber', {
         origem_peca: 'SUS',
+        codigo_solicitacao: codigoSolicitacaoReaberturaSUS.value || undefined,
         prefixo_exame: grupo.prefixo_exame,
         estagio_entrada: grupo.estagio_entrada,
         informacoes_clinicas: formSUS.value.informacoes_clinicas,
@@ -1108,6 +1133,8 @@ const confirmarRecebimentoSUS = async () => {
       criados.push(res.data.exame)
     }
 
+    codigoSolicitacaoReaberturaSUS.value = ''
+    await carregarRejeicoes()
     examesSUSGerados.value = criados
     exameRecemGerado.value = criados[0] || null
     await nextTick()
@@ -1204,13 +1231,57 @@ const confirmarEnvioParaMacro = async (exame: any) => {
   }
 }
 
+const parseDataHoraBR = (valor?: string): number => {
+  if (!valor) return Number.MAX_SAFE_INTEGER
+  const m = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/)
+  if (m) {
+    const [, dd, mm, yyyy, hh = '00', min = '00'] = m
+    return new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min)).getTime()
+  }
+  return Number.MAX_SAFE_INTEGER
+}
+
 const carregarRejeicoes = async () => {
   try {
-    const res = await api.get('/api/sap/rejeicoes')
-    listaRejeicoes.value = res.data.rejeicoes
+    const res = await api.get('/api/sap/rejeicoes', { params: { incluir_superadas: false } })
+    listaRejeicoes.value = (res.data.rejeicoes || [])
+      .filter((r: any) => !r.superada)
+      .sort((a: any, b: any) => {
+        const diff = parseDataHoraBR(a.data_rejeicao) - parseDataHoraBR(b.data_rejeicao)
+        if (diff !== 0) return diff
+        return (a.id ?? 0) - (b.id ?? 0)
+      })
   } catch {
     // ignore
   }
+}
+
+const abrirAmostraRejeitada = async (rej: any) => {
+  if (!rej) return
+  erroRecebimento.value = ''
+  exameRecemGerado.value = null
+  const cod = String(rej.codigo_solicitacao || '')
+  if (cod.startsWith('SUS-')) {
+    abaAtiva.value = 'SUS'
+    codigoSolicitacaoReaberturaSUS.value = cod
+    formSUS.value.nome = rej.nome_paciente || ''
+    const pront = String(rej.prontuario || '')
+    if (pront.startsWith('CNS:')) {
+      const doc = pront.replace('CNS:', '').trim()
+      if (doc.length >= 15) {
+        formSUS.value.cns = doc
+      } else if (doc !== 'SUS') {
+        formSUS.value.cpf = doc
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
+  abaAtiva.value = 'HC'
+  inputCodigoSolicitacao.value = cod
+  await consultarSolicitacaoCSV()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const imprimirJanela = () => {

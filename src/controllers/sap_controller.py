@@ -1006,8 +1006,8 @@ async def registrar_rejeicao(dados: Dict[str, Any], db: AsyncSession) -> Dict[st
 
 
 async def listar_rejeicoes(db: AsyncSession, incluir_superadas: bool = True) -> List[Dict[str, Any]]:
-    """Lista a relação de amostras rejeitadas / devolvidas (ativas e superadas)."""
-    stmt = select(RejeicaoSAP).order_by(RejeicaoSAP.id.desc())
+    """Lista a relação de amostras rejeitadas / devolvidas em ordem de chegada (FIFO)."""
+    stmt = select(RejeicaoSAP).order_by(RejeicaoSAP.id.asc())
     if not incluir_superadas:
         stmt = stmt.where(RejeicaoSAP.superada.is_(False))
     itens = (await db.execute(stmt)).scalars().all()
