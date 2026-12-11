@@ -88,22 +88,6 @@
             Consultar no AGHU
           </button>
         </div>
-
-        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span class="inline-flex items-center gap-1"><InformationCircleIcon class="w-4 h-4 text-blue-600 shrink-0" /> <strong>Casos reais do CSV para testar cenários:</strong></span>
-          <button @click="testarCodigo('1479367')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 rounded border border-indigo-300 font-mono font-semibold">
-            1479367 (Misto: HP + IHQ na mesma solicitação)
-          </button>
-          <button @click="testarCodigo('1479377001')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded border border-blue-300 font-mono font-semibold">
-            1479377001 (Bipador 10 dígitos: Amostra 001)
-          </button>
-          <button @click="testarCodigo('1479445')" class="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 text-blue-800 rounded border border-slate-300 font-mono font-semibold">
-            1479445 (1 amostra - HP Onco)
-          </button>
-          <button @click="testarCodigo('1479326')" class="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 text-blue-800 rounded border border-slate-300 font-mono font-semibold">
-            1479326 (Múltiplos frascos - Colonoscopia)
-          </button>
-        </div>
       </div>
 
       <!-- Resultado da Consulta AGHU -->
@@ -750,7 +734,6 @@ import {
   ClipboardDocumentListIcon,
   DocumentCheckIcon,
   ExclamationTriangleIcon,
-  InformationCircleIcon,
   MagnifyingGlassIcon,
   NoSymbolIcon,
   PrinterIcon,
@@ -806,11 +789,6 @@ const formSUS = ref({
   descricao_material: '',
   informacoes_clinicas: ''
 })
-
-const testarCodigo = (codigo: string) => {
-  inputCodigoSolicitacao.value = codigo
-  consultarSolicitacaoCSV()
-}
 
 const consultarSolicitacaoCSV = async () => {
   erroRecebimento.value = ''
