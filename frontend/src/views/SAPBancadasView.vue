@@ -1435,6 +1435,17 @@ const formMicro = ref({
   motivo_cancelamento: ''
 })
 
+const parseDataRecebimentoMs = (valor?: string): number => {
+  if (!valor) return Number.MAX_SAFE_INTEGER
+  const m = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/)
+  if (m) {
+    const [, dd, mm, yyyy, hh = '00', min = '00'] = m
+    return new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min)).getTime()
+  }
+  const ts = Date.parse(valor)
+  return Number.isNaN(ts) ? Number.MAX_SAFE_INTEGER : ts
+}
+
 const filaFiltradaPorProfissional = computed(() => {
   const porSetor = filaRecebidos.value.filter((e: any) => {
     const etapa = e.etapa_atual || ''
@@ -1445,10 +1456,19 @@ const filaFiltradaPorProfissional = computed(() => {
   const base = !filtroProfissional.value
     ? porSetor
     : porSetor.filter((e: any) => e.atribuido_para === filtroProfissional.value)
-  return base.sort((a: any, b: any) => {
+  return [...base].sort((a: any, b: any) => {
     const aCO = a.sigla_exame === 'CO' || a.urgente ? 1 : 0
     const bCO = b.sigla_exame === 'CO' || b.urgente ? 1 : 0
-    return bCO - aCO
+    if (bCO !== aCO) return bCO - aCO
+
+    const aPend = !a.retirado_recepcao ? 1 : 0
+    const bPend = !b.retirado_recepcao ? 1 : 0
+    if (bPend !== aPend) return bPend - aPend
+
+    const diffData = parseDataRecebimentoMs(a.data_recebimento) - parseDataRecebimentoMs(b.data_recebimento)
+    if (diffData !== 0) return diffData
+
+    return (a.id ?? Number.MAX_SAFE_INTEGER) - (b.id ?? Number.MAX_SAFE_INTEGER)
   })
 })
 
