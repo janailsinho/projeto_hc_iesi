@@ -2678,13 +2678,15 @@ async def listar_exames_painel(
             )
         ]
 
-    # Ordenação: 1º Recebidos no SAP local, 2º Congelação (CO) / Urgente no topo (Reunião pág. 42), 3º Oncológicos
+    # Ordenação: 1º Recebidos no SAP local, 2º Congelação (CO) / Urgente no topo (Reunião pág. 42),
+    # 3º Oncológicos, 4º Ordem de chegada (mais antigo / maior dias_decorridos e menor id primeiro)
     fila.sort(
         key=lambda e: (
             not e.get("recebido_no_sap", False),
             not (e.get("sigla_exame") == "CO" or e.get("urgente", False)),
             not e.get("suspeita_neoplasia", False),
-            e.get("dias_decorridos", 0),
+            -e.get("dias_decorridos", 0),
+            e.get("id") or 0,
         )
     )
 
