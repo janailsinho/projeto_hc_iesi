@@ -674,11 +674,31 @@
 
         <div class="space-y-3">
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Motivo da Devolução (Obrigatório):</label>
-            <select v-model="formReversao.motivo_padrao" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="" disabled>-- Selecione o motivo da devolução --</option>
-              <option v-for="m in motivosRejeicao" :key="`rev-${m}`" :value="m">{{ m }}</option>
-            </select>
+            <label class="font-bold text-slate-700 block mb-1.5">Motivo da Devolução (Obrigatório):</label>
+            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 bg-slate-50">
+              <button
+                v-for="m in motivosRejeicao"
+                :key="`rev-${m}`"
+                type="button"
+                @click="formReversao.motivo_padrao = m"
+                :class="[
+                  'w-full text-left px-3 py-2 flex items-center gap-2 transition',
+                  formReversao.motivo_padrao === m
+                    ? 'bg-rose-50 text-rose-900 font-bold'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                ]"
+              >
+                <span
+                  :class="[
+                    'w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0',
+                    formReversao.motivo_padrao === m ? 'border-rose-700 bg-rose-700' : 'border-slate-400 bg-white'
+                  ]"
+                >
+                  <span v-if="formReversao.motivo_padrao === m" class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                </span>
+                <span>{{ m }}</span>
+              </button>
+            </div>
           </div>
 
           <div>
