@@ -155,6 +155,13 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span
+              v-if="ex.status_revisao_patologista === 'REPROVADO'"
+              class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold inline-flex items-center gap-1"
+            >
+              <ExclamationTriangleIcon class="w-3 h-3 shrink-0" />
+              Devolvido p/ Correção
+            </span>
+            <span
               class="px-2 py-0.5 rounded text-[10px] font-bold"
               :class="ex.etapa_atual === 'Macroscopia' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'"
             >
@@ -691,6 +698,21 @@
               <MagnifyingGlassIcon class="w-4 h-4 shrink-0" />
               Confirmar Identificação da Lâmina no Microscópio
             </button>
+          </div>
+
+          <!-- Alerta de Devolução para Correção pelo Staff -->
+          <div
+            v-if="exameAtivo.status_revisao_patologista === 'REPROVADO'"
+            class="p-4 bg-rose-50 border-l-4 border-rose-600 rounded-xl text-xs text-rose-950 space-y-1"
+          >
+            <p class="font-extrabold text-rose-900 flex items-center gap-1.5">
+              <ExclamationTriangleIcon class="w-4 h-4 text-rose-700 shrink-0" />
+              Laudo Prévio Devolvido para Correção pelo Staff ({{ exameAtivo.patologista_revisor || 'Médico Patologista' }})
+            </p>
+            <p class="text-rose-800">
+              <strong>Observação do Staff:</strong>
+              {{ exameAtivo.observacao_revisao || 'Sem observação detalhada — revise o laudo prévio e salve novamente para revisão.' }}
+            </p>
           </div>
 
           <!-- PAINEL QUEBRA-CABEÇA DE ANTICORPOS IMUNO-HISTOQUÍMICOS (Reunião 2 págs. 35-38) -->
