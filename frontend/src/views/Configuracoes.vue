@@ -11,7 +11,7 @@
 
       <div v-if="authStore.isAdmin" class="space-y-6">
         <p class="text-gray-600 leading-relaxed">
-          Gerenciador de perfis.
+          Gerenciador de perfis
         </p>
 
         <!-- 1. Perfil do Usuário Logado -->
