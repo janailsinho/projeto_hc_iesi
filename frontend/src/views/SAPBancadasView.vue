@@ -40,6 +40,7 @@
     <!-- Abas das 3 Etapas Laboratoriais -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
       <button
+        v-if="podeVerMacro"
         @click="selecionarAbaSetor('MACRO')"
         :class="abaSetor === 'MACRO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
@@ -47,6 +48,7 @@
         Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
       </button>
       <button
+        v-if="podeVerProc"
         @click="selecionarAbaSetor('PROC')"
         :class="abaSetor === 'PROC' ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
@@ -54,6 +56,7 @@
         Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
       </button>
       <button
+        v-if="podeVerMicro"
         @click="selecionarAbaSetor('MICRO')"
         :class="abaSetor === 'MICRO' ? 'bg-purple-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
         class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
@@ -718,7 +721,7 @@
             <button
               type="button"
               @click="microEtapa = 2"
-              :disabled="!microLaudoSalvo"
+              :disabled="!microLaudoSalvo || isResidente"
               :class="[
                 'px-3 py-2.5 rounded-xl border text-left font-bold text-xs transition flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
                 microEtapa === 2
@@ -727,13 +730,13 @@
               ]"
             >
               <span>2. Revisão do Staff</span>
-              <LockClosedIcon v-if="!microLaudoSalvo" class="w-4 h-4 shrink-0" />
+              <LockClosedIcon v-if="!microLaudoSalvo || isResidente" class="w-4 h-4 shrink-0" />
               <CheckCircleIcon v-else-if="microRevisaoAprovada" class="w-4 h-4 shrink-0" />
             </button>
             <button
               type="button"
               @click="microEtapa = 3"
-              :disabled="!microRevisaoAprovada"
+              :disabled="!microRevisaoAprovada || isResidente"
               :class="[
                 'px-3 py-2.5 rounded-xl border text-left font-bold text-xs transition flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
                 microEtapa === 3
@@ -742,7 +745,7 @@
               ]"
             >
               <span>3. Liberação Oficial & Arquivo</span>
-              <LockClosedIcon v-if="!microRevisaoAprovada" class="w-4 h-4 shrink-0" />
+              <LockClosedIcon v-if="!microRevisaoAprovada || isResidente" class="w-4 h-4 shrink-0" />
               <CheckCircleIcon v-else-if="exameAtivo.concluido" class="w-4 h-4 shrink-0" />
             </button>
           </div>
@@ -936,7 +939,7 @@
                 Salvar Laudo Prévio e Avançar para Revisão
               </button>
               <button
-                v-if="microLaudoSalvo"
+                v-if="microLaudoSalvo && !isResidente"
                 type="button"
                 @click="microEtapa = 2"
                 class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold px-3.5 py-2 rounded-lg border border-indigo-300"
@@ -1316,7 +1319,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
 import {
@@ -1495,6 +1498,23 @@ const microRevisaoAprovada = computed(() =>
   Boolean(exameAtivo.value?.concluido)
 )
 
+const podeVerMacro = computed(() => true)
+const podeVerProc = computed(() => perfilAtivo.value !== 'Residente')
+const podeVerMicro = computed(
+  () => perfilAtivo.value !== 'Técnico de Laboratório' && perfilAtivo.value !== 'Macroscopista'
+)
+const isResidente = computed(() => perfilAtivo.value === 'Residente')
+
+watch(perfilAtivo, () => {
+  if ((abaSetor.value === 'PROC' && !podeVerProc.value) || (abaSetor.value === 'MICRO' && !podeVerMicro.value)) {
+    abaSetor.value = 'MACRO'
+    exameAtivo.value = null
+  }
+  if (isResidente.value && microEtapa.value > 1) {
+    microEtapa.value = 1
+  }
+})
+
 const carregarCatalogos = async () => {
   try {
     const res = await api.get('/api/sap/catalogos-laboratorio')
@@ -1628,7 +1648,9 @@ const sincronizarFormularioComExame = (ex: any) => {
   formMicro.value.laudo_previo = ex.laudo_previo_residente || ''
   formMicro.value.diagnostico_associado = ex.diagnostico_associado || ''
   painelAnticorpos.value = Array.isArray(ex.painel_anticorpos) ? [...ex.painel_anticorpos] : []
-  if (ex.concluido || ex.status_revisao_patologista === 'APROVADO') {
+  if (isResidente.value) {
+    microEtapa.value = 1
+  } else if (ex.concluido || ex.status_revisao_patologista === 'APROVADO') {
     microEtapa.value = 3
   } else if ((ex.etapa_atual === 'Revisão Patologista' || ex.laudo_previo_residente) && ex.status_revisao_patologista !== 'REPROVADO') {
     microEtapa.value = 2
@@ -1755,7 +1777,7 @@ const executarMicroscopia = async (acao: string) => {
     })
     sincronizarFormularioComExame(res.data.exame)
     mensagemSucesso.value = res.data.mensagem
-    if (acao === 'SALVAR_LAUDO_PREVIO') {
+    if (acao === 'SALVAR_LAUDO_PREVIO' && !isResidente.value) {
       microEtapa.value = 2
     } else if (acao === 'REVISAR_PATOLOGISTA') {
       microEtapa.value = formMicro.value.decisao === 'APROVADO' ? 3 : 1
