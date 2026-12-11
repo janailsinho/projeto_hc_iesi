@@ -289,10 +289,17 @@
               </div>
             </div>
 
+            <div
+              v-if="amostrasPendentesEsperadas.length > 0 && !todasAmostrasSelecionadas && !solicitacaoEncontrada.ja_recebida"
+              class="p-2.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg font-semibold"
+            >
+              Regra do HC-UFPE: recebimento parcial não permitido. Confira todos os {{ amostrasPendentesEsperadas.length }} frasco(s) deste exame ou registre uma não conformidade.
+            </div>
+
             <div class="flex justify-end pt-2 border-t border-slate-200">
               <button
                 @click="confirmarRecebimentoHC"
-                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0"
+                :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || !todasAmostrasSelecionadas"
                 class="w-full sm:w-auto px-6 py-3 rounded-xl text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
                 <CheckCircleIcon class="w-5 h-5 shrink-0" />
                 Confirmar Recebimento ({{ amostrasMarcadas.length }} amostra[s]) e Gerar Código {{ prefixoFiltroSelecionado || solicitacaoEncontrada.prefixo_sugerido }}

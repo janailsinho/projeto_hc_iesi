@@ -760,6 +760,32 @@ async def registrar_recebimento(
                 detail="As amostras selecionadas já foram recebidas anteriormente no SAP ou não correspondem ao tipo selecionado.",
             )
 
+        prefixos_selecionados = {a["prefixo_sap"] for a in amostras_selecionadas}
+        if len(prefixos_selecionados) > 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Receba um tipo de exame por vez (ex.: primeiro os frascos HP, depois IHQ).",
+            )
+        prefixo_alvo = next(iter(prefixos_selecionados))
+        esperadas_mesmo_tipo = [
+            a for a in sol["amostras"]
+            if not a["ja_recebida"] and a["prefixo_sap"] == prefixo_alvo
+        ]
+        if len(amostras_selecionadas) < len(esperadas_mesmo_tipo):
+            faltantes = [
+                f"Frasco #{a['numero_amostra']}"
+                for a in esperadas_mesmo_tipo
+                if str(a["numero_amostra"]) not in amostras_marcadas
+            ]
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    f"Recebimento parcial proibido pela regra do HC-UFPE: marque todos os "
+                    f"{len(esperadas_mesmo_tipo)} frasco(s) de {prefixo_alvo} ou registre não conformidade "
+                    f"(faltando: {', '.join(faltantes)})."
+                ),
+            )
+
         # Permite sobrescrever a descrição individual do material por amostra se editada na conferência
         descricoes_custom = dados.get("descricoes_amostras") or {}
         amostras_input = [
