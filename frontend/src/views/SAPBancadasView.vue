@@ -945,30 +945,6 @@
               </button>
             </div>
           </div>
-
-          <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2.5">
-            <h3 class="font-bold text-amber-950">Solicitar Mais Reações IHQ ou Novos Cortes</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <select v-model="formMicro.tipo_pedido" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
-                <option value="IHQ">IHQ — Solicitar Imuno-histoquímica (90% pedida pelo Patologista)</option>
-                <option value="NOVO_CORTE">Novo Corte / Mais Reações no Mesmo Bloco</option>
-                <option value="COLORACAO_ESPECIAL">Coloração Especial (Giemsa, Perls, PAS, Ziehl)</option>
-                <option value="REVISAO_MACRO">Revisão de Peça na Macroscopia</option>
-              </select>
-              <input
-                v-model="formMicro.marcadores"
-                type="text"
-                placeholder="Anticorpos / Coloração solicitada (ex: +3 anticorpos: CD20, CD3, BCL2)..."
-                class="w-full border rounded-lg px-2.5 py-1.5 bg-white"
-              />
-              <button
-                @click="executarMicroscopia('SOLICITAR_COMPLEMENTO')"
-                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 px-3 rounded-lg inline-flex items-center justify-center gap-1.5">
-                <ArrowPathIcon class="w-4 h-4 shrink-0" />
-                Enviar Pedido para o Laboratório Técnico
-              </button>
-            </div>
-          </div>
           </div>
 
           <!-- ETAPA 2: Revisão da Preceptoria / Staff -->
