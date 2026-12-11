@@ -42,20 +42,23 @@
       <button
         @click="selecionarAbaSetor('MACRO')"
         :class="abaSetor === 'MACRO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔪 Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <ScissorsIcon class="w-4 h-4 shrink-0" />
+        Macroscopia (Máscaras, Fragmentos 1–10/Vários & Cassetes)
       </button>
       <button
         @click="selecionarAbaSetor('PROC')"
         :class="abaSetor === 'PROC' ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🧪 Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <BeakerIcon class="w-4 h-4 shrink-0" />
+        Processamento Técnico (1 Cassete → Bloco → Lâmina HE + Col. Especial)
       </button>
       <button
         @click="selecionarAbaSetor('MICRO')"
         :class="abaSetor === 'MICRO' ? 'bg-purple-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔬 Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <CpuChipIcon class="w-4 h-4 shrink-0" />
+        Microscopia (Laudo Prévio, Painel Anticorpos IHQ & Liberação Staff)
       </button>
     </div>
 
@@ -75,8 +78,9 @@
           />
           <button
             @click="identificarSubproduto"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            📡 Identificar
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition inline-flex items-center gap-1.5">
+            <QrCodeIcon class="w-4 h-4 shrink-0" />
+            Identificar
           </button>
         </div>
       </div>
@@ -116,8 +120,9 @@
     <!-- NÍVEL 1: Lista Visível de Amostras Vindas da Recepção -->
     <div v-if="!exameAtivo && filaFiltradaPorProfissional.length > 0" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase text-slate-700">
-          📋 Lista de Amostras da Recepção / Bancadas ({{ filaFiltradaPorProfissional.length }})
+        <h2 class="text-xs font-extrabold uppercase text-slate-700 flex items-center gap-1.5">
+          <ClipboardDocumentListIcon class="w-4 h-4 text-blue-800 shrink-0" />
+          Lista de Amostras da Recepção / Bancadas ({{ filaFiltradaPorProfissional.length }})
         </h2>
         <span class="text-[11px] text-slate-500">Clique em uma amostra para continuar</span>
       </div>
@@ -140,9 +145,10 @@
             <span class="font-mono font-extrabold text-blue-900">{{ ex.codigo_sap }}</span>
             <span
               v-if="ex.sigla_exame === 'CO' || ex.urgente"
-              class="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-extrabold uppercase rounded"
+              class="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-extrabold uppercase rounded inline-flex items-center gap-1"
             >
-              🚨 CO / Urgente
+              <ExclamationTriangleIcon class="w-3 h-3 shrink-0" />
+              CO / Urgente
             </span>
             <span class="font-bold text-slate-800 truncate">{{ ex.nome_paciente }}</span>
             <span class="text-[11px] text-slate-500">(#{{ ex.codigo_solicitacao }})</span>
@@ -154,8 +160,10 @@
             >
               {{ ex.etapa_atual }}
             </span>
-            <span :class="ex.retirado_recepcao ? 'text-emerald-700 font-bold text-[11px]' : 'text-amber-700 font-bold text-[11px]'">
-              {{ ex.retirado_recepcao ? '✅ Retirado' : '🔒 Pendente' }}
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold" :class="ex.retirado_recepcao ? 'text-emerald-700' : 'text-amber-700'">
+              <CheckCircleIcon v-if="ex.retirado_recepcao" class="w-3.5 h-3.5 shrink-0" />
+              <LockClosedIcon v-else class="w-3.5 h-3.5 shrink-0" />
+              {{ ex.retirado_recepcao ? 'Retirado' : 'Pendente' }}
             </span>
           </div>
         </button>
@@ -163,11 +171,13 @@
     </div>
 
     <!-- Mensagens de Feedback -->
-    <div v-if="mensagemSucesso" class="p-4 bg-emerald-100 border-l-4 border-emerald-600 text-emerald-900 text-xs font-semibold rounded-lg">
-      ✅ {{ mensagemSucesso }}
+    <div v-if="mensagemSucesso" class="p-4 bg-emerald-100 border-l-4 border-emerald-600 text-emerald-900 text-xs font-semibold rounded-lg flex items-center gap-2">
+      <CheckCircleIcon class="w-4 h-4 text-emerald-700 shrink-0" />
+      <span>{{ mensagemSucesso }}</span>
     </div>
-    <div v-if="mensagemErro" class="p-4 bg-rose-100 border-l-4 border-rose-600 text-rose-900 text-xs font-semibold rounded-lg">
-      ⚠️ {{ mensagemErro }}
+    <div v-if="mensagemErro" class="p-4 bg-rose-100 border-l-4 border-rose-600 text-rose-900 text-xs font-semibold rounded-lg flex items-center gap-2">
+      <ExclamationTriangleIcon class="w-4 h-4 text-rose-700 shrink-0" />
+      <span>{{ mensagemErro }}</span>
     </div>
 
     <!-- Estado Vazio (quando não há amostras na lista) -->
@@ -185,9 +195,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-700 block">Etapa de Custódia — Retirada na Recepção</span>
-          <h2 class="text-lg font-extrabold text-slate-900">
-            🔐 Confirmar Retirada ({{ exameAtivo.codigo_sap }})
-            <span v-if="exameAtivo.sigla_exame === 'CO' || exameAtivo.urgente" class="ml-2 px-2 py-0.5 bg-red-600 text-white text-[10px] rounded uppercase">🚨 CO / Urgente</span>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2 flex-wrap">
+            <LockClosedIcon class="w-5 h-5 text-indigo-700 shrink-0" />
+            Confirmar Retirada ({{ exameAtivo.codigo_sap }})
+            <span v-if="exameAtivo.sigla_exame === 'CO' || exameAtivo.urgente" class="px-2 py-0.5 bg-red-600 text-white text-[10px] rounded uppercase inline-flex items-center gap-1">
+              <ExclamationTriangleIcon class="w-3 h-3 shrink-0" />
+              CO / Urgente
+            </span>
           </h2>
         </div>
         <button
@@ -244,9 +258,10 @@
         <button
           type="button"
           @click="confirmarRetiradaAtribuicao"
-          class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow"
+          class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow inline-flex items-center gap-1.5"
         >
-          ✅ Autenticar Retirada e Abrir Bancada
+          <CheckCircleIcon class="w-4 h-4 shrink-0" />
+          Autenticar Retirada e Abrir Bancada
         </button>
       </div>
     </div>
@@ -267,8 +282,9 @@
           <span class="font-mono font-extrabold text-blue-900">{{ exameAtivo.codigo_sap }}</span>
           <span class="text-slate-600 font-semibold">— {{ exameAtivo.nome_paciente }}</span>
         </div>
-        <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 rounded-full font-bold text-[11px]">
-          ✅ Retirado por {{ exameAtivo.retirado_por || 'Equipe SAP' }}
+        <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 rounded-full font-bold text-[11px] inline-flex items-center gap-1">
+          <CheckCircleIcon class="w-3.5 h-3.5 shrink-0" />
+          Retirado por {{ exameAtivo.retirado_por || 'Equipe SAP' }}
         </span>
       </div>
 
@@ -289,7 +305,10 @@
         <!-- Bloco de Retirada Autenticada na Recepção e Atribuição na Macroscopia (Reunião 2 págs. 19-20 e 23-24) -->
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2">
           <div class="flex justify-between items-center">
-            <strong class="text-indigo-950">🔐 Retirada da Recepção & Atribuição:</strong>
+            <strong class="text-indigo-950 flex items-center gap-1.5">
+              <LockClosedIcon class="w-4 h-4 text-indigo-700 shrink-0" />
+              Retirada da Recepção & Atribuição:
+            </strong>
             <span
               class="px-2 py-0.5 rounded text-[10px] font-bold"
               :class="exameAtivo.retirado_recepcao ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'"
@@ -302,9 +321,10 @@
           </p>
           <button
             @click="modalRetiradaAberto = true"
-            class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-1.5 rounded-lg text-[11px] transition"
+            class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-1.5 rounded-lg text-[11px] transition inline-flex items-center justify-center gap-1.5"
           >
-            🔑 Confirmar Retirada (Login + Senha) / Atribuir Caso
+            <KeyIcon class="w-3.5 h-3.5 shrink-0" />
+            Confirmar Retirada (Login + Senha) / Atribuir Caso
           </button>
         </div>
 
@@ -317,21 +337,26 @@
 
         <!-- Árvore Hierárquica com Impressão de Etiquetas ZPL -->
         <div>
-          <strong class="text-slate-700 uppercase block mb-2">
-            🌳 Árvore de Subprodutos ({{ exameAtivo.quantidade_amostras }}F / {{ exameAtivo.quantidade_cassetes }}C / {{ exameAtivo.quantidade_blocos }}B / {{ exameAtivo.quantidade_laminas }}L):
+          <strong class="text-slate-700 uppercase flex items-center gap-1.5 mb-2">
+            <Squares2X2Icon class="w-4 h-4 text-blue-800 shrink-0" />
+            Árvore de Subprodutos ({{ exameAtivo.quantidade_amostras }}F / {{ exameAtivo.quantidade_cassetes }}C / {{ exameAtivo.quantidade_blocos }}B / {{ exameAtivo.quantidade_laminas }}L):
           </strong>
           <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
             <div v-for="f in exameAtivo.arvore_subprodutos" :key="f.qr_code" class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
               <div class="flex justify-between items-center font-bold text-slate-900">
-                <span>🧪 Amostra #{{ f.numero_amostra }}: {{ f.descricao_material }}</span>
+                <span class="inline-flex items-center gap-1">
+                  <BeakerIcon class="w-3.5 h-3.5 text-blue-700 shrink-0" />
+                  Amostra #{{ f.numero_amostra }}: {{ f.descricao_material }}
+                </span>
                 <button @click="etiquetaModal = { titulo: `Frasco #${f.numero_amostra}`, qr: f.qr_code, zpl: f.zpl }" class="text-[10px] bg-slate-800 text-white px-2 py-0.5 rounded">
                   ZPL
                 </button>
               </div>
               <div v-for="c in f.cassetes" :key="c.qr_code" class="mt-1.5 pl-3 border-l-2 border-blue-400 space-y-1">
                 <div class="flex justify-between items-center text-indigo-900 font-semibold">
-                  <span>
-                    🗂️ Cassete {{ c.sigla_cassete }} ({{ c.quantidade_fragmentos || '1' }} frag.)
+                  <span class="inline-flex items-center gap-1">
+                    <ArchiveBoxIcon class="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    Cassete {{ c.sigla_cassete }} ({{ c.quantidade_fragmentos || '1' }} frag.)
                     <strong v-if="c.coloracao_especial" class="text-purple-700"> [+ {{ c.coloracao_especial.split(' ')[0] }}]</strong>
                   </span>
                   <button @click="etiquetaModal = { titulo: c.codigo_cassete, qr: c.qr_code, zpl: c.zpl }" class="text-[10px] bg-indigo-700 text-white px-2 py-0.5 rounded">
@@ -339,11 +364,15 @@
                   </button>
                 </div>
                 <div v-for="b in c.blocos" :key="b.qr_code" class="pl-3 border-l-2 border-amber-400 space-y-1">
-                  <div class="text-amber-900 font-semibold">
-                    🧊 {{ b.codigo_bloco }} {{ b.arquivado ? `[Arq: ${b.local_arquivo}]` : '' }}
+                  <div class="text-amber-900 font-semibold flex items-center gap-1">
+                    <CubeIcon class="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    {{ b.codigo_bloco }} {{ b.arquivado ? `[Arq: ${b.local_arquivo}]` : '' }}
                   </div>
                   <div v-for="l in b.laminas" :key="l.qr_code" class="pl-3 border-l-2 border-emerald-500 flex justify-between items-center text-emerald-900">
-                    <span>🔬 {{ l.codigo_lamina }} ({{ l.tipo_coloracao }})</span>
+                    <span class="inline-flex items-center gap-1">
+                      <DocumentCheckIcon class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      {{ l.codigo_lamina }} ({{ l.tipo_coloracao }})
+                    </span>
                     <button @click="etiquetaModal = { titulo: l.codigo_lamina, qr: l.qr_code, zpl: l.zpl }" class="text-[10px] bg-emerald-700 text-white px-2 py-0.5 rounded">
                       ZPL
                     </button>
@@ -476,15 +505,17 @@
             <div class="flex flex-wrap gap-3 pt-1">
               <button
                 @click="salvarMacroscopiaGerarCassetes"
-                class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
-                🗂️ Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR
+                class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl shadow transition inline-flex items-center gap-1.5">
+                <ArchiveBoxIcon class="w-4 h-4 shrink-0" />
+                Salvar Macroscopia e Gerar Cassete(s) + Etiquetas QR
               </button>
 
               <button
                 @click="confirmarEnviarCassetesProcessamento"
                 :disabled="!exameAtivo.quantidade_cassetes"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition disabled:opacity-50">
-                ✅ Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition disabled:opacity-50 inline-flex items-center gap-1.5">
+                <CheckCircleIcon class="w-4 h-4 shrink-0" />
+                Confirmar Identidade dos Cassetes e Enviar ao Processamento Técnico
               </button>
             </div>
           </div>
@@ -508,14 +539,16 @@
           <!-- Quadro Direto de Cassetes do Caso (O técnico não precisa abrir o texto do laudo da macroscopia — Reunião 2 pág. 31) -->
           <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-200 space-y-2">
             <div class="flex justify-between items-center">
-              <h3 class="font-bold text-indigo-950">
-                🗂️ Relação de Cassetes Recebidos da Macroscopia (Total: {{ todosCassetesDoExame.length }} cassete[s]):
+              <h3 class="font-bold text-indigo-950 flex items-center gap-1.5">
+                <ArchiveBoxIcon class="w-4 h-4 text-indigo-800 shrink-0" />
+                Relação de Cassetes Recebidos da Macroscopia (Total: {{ todosCassetesDoExame.length }} cassete[s]):
               </h3>
               <button
                 @click="executarProcessamento('PROCESSAR_CASSETES_PADRAO_1_CLIQUE')"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-lg shadow transition"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-lg shadow transition inline-flex items-center gap-1.5"
               >
-                ⚡ Processar Todos (1 Cassete → Bloco → Lâmina HE + Col. Especial)
+                <CheckCircleIcon class="w-4 h-4 shrink-0" />
+                Processar Todos (1 Cassete → Bloco → Lâmina HE + Col. Especial)
               </button>
             </div>
 
@@ -550,7 +583,10 @@
 
           <!-- Alerta de Pedidos de IHQ / Complementos vindos da Microscopia (RF032) -->
           <div v-if="exameAtivo.complementos && exameAtivo.complementos.length" class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg space-y-1.5">
-            <p class="font-bold text-amber-900">🔔 Pedidos de Imuno-histoquímica / Novos Cortes Originados na Microscopia:</p>
+            <p class="font-bold text-amber-900 flex items-center gap-1.5">
+              <ExclamationTriangleIcon class="w-4 h-4 text-amber-700 shrink-0" />
+              Pedidos de Imuno-histoquímica / Novos Cortes Originados na Microscopia:
+            </p>
             <div v-for="comp in exameAtivo.complementos" :key="comp.id" class="text-amber-950 border-t border-amber-200 pt-1">
               <strong>{{ comp.tipo_pedido }}</strong> (Marcadores: {{ comp.marcadores || 'N/A' }}) — {{ comp.justificativa }}
               • Status: <span class="font-bold">{{ comp.status_pedido }}</span>
@@ -619,15 +655,17 @@
             <button
               @click="executarProcessamento('ENVIAR_MICROSCOPIA')"
               :disabled="!procColoracaoLiberada"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition disabled:opacity-40 disabled:cursor-not-allowed">
-              🔬 Confirmar Identidade das Lâminas e Enviar para Microscopia
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5">
+              <CpuChipIcon class="w-4 h-4 shrink-0" />
+              Confirmar Identidade das Lâminas e Enviar para Microscopia
             </button>
 
             <button
               @click="executarProcessamento('ARQUIVAR_BLOCOS')"
               :disabled="!procBlocosGerados"
-              class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed">
-              🗄️ Confirmar Identidade e Arquivar Blocos de Parafina
+              class="bg-slate-800 hover:bg-slate-900 text-white font-bold p-3 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5">
+              <ArchiveBoxIcon class="w-4 h-4 shrink-0" />
+              Confirmar Identidade e Arquivar Blocos de Parafina
             </button>
           </div>
         </div>
@@ -649,8 +687,9 @@
             </div>
             <button
               @click="executarMicroscopia('IDENTIFICAR_LAMINA')"
-              class="bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-3 py-1.5 rounded-lg border border-purple-300">
-              🔍 Confirmar Identificação da Lâmina no Microscópio
+              class="bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-3 py-1.5 rounded-lg border border-purple-300 inline-flex items-center gap-1.5">
+              <MagnifyingGlassIcon class="w-4 h-4 shrink-0" />
+              Confirmar Identificação da Lâmina no Microscópio
             </button>
           </div>
 
@@ -658,8 +697,9 @@
           <div class="p-4 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
-                <h3 class="font-extrabold text-indigo-950 text-sm">
-                  🧩 Painel de Reações por Anticorpo — Imuno-histoquímica (Catálogo de Anticorpos HC-UFPE)
+                <h3 class="font-extrabold text-indigo-950 text-sm flex items-center gap-1.5">
+                  <Squares2X2Icon class="w-4 h-4 text-indigo-700 shrink-0" />
+                  Painel de Reações por Anticorpo — Imuno-histoquímica (Catálogo de Anticorpos HC-UFPE)
                 </h3>
                 <p class="text-[11px] text-indigo-800">
                   Adicione 1 a 30 anticorpos (ex: HER2, p63, RE, RP, Ki-67) e registre o resultado de cada reação. O laudo permanece aberto se precisar pedir mais anticorpos!
@@ -718,9 +758,10 @@
               <button
                 type="button"
                 @click="executarMicroscopia('SALVAR_PAINEL_ANTICORPOS_IHQ')"
-                class="bg-indigo-800 hover:bg-indigo-900 text-white font-bold px-4 py-2 rounded-lg mt-2"
+                class="bg-indigo-800 hover:bg-indigo-900 text-white font-bold px-4 py-2 rounded-lg mt-2 inline-flex items-center gap-1.5"
               >
-                💾 Salvar Reações por Anticorpo e Gerar Parágrafo Padrão da Técnica IHQ
+                <DocumentCheckIcon class="w-4 h-4 shrink-0" />
+                Salvar Reações por Anticorpo e Gerar Parágrafo Padrão da Técnica IHQ
               </button>
             </div>
           </div>
@@ -728,8 +769,9 @@
           <!-- Bloco de Referência & Correção Auditada da Macroscopia na Tela de Microscopia (Reunião HC pág. 8) -->
           <div class="p-4 bg-sky-50/70 rounded-xl border border-sky-200 space-y-2.5">
             <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="font-bold text-sky-950">
-                🔬 Laudo da Macroscopia (Conferência com as Lâminas & Correção Auditada)
+              <h3 class="font-bold text-sky-950 flex items-center gap-1.5">
+                <CpuChipIcon class="w-4 h-4 text-sky-800 shrink-0" />
+                Laudo da Macroscopia (Conferência com as Lâminas & Correção Auditada)
               </h3>
               <span class="text-[11px] text-sky-800">
                 Edições feitas aqui gravam automaticamente <strong>quem editou, texto anterior e data/hora</strong> no log.
@@ -749,9 +791,10 @@
                     v-if="frascoEditandoMacroId !== fr.id"
                     type="button"
                     @click="iniciarEdicaoMacroNaMicro(fr)"
-                    class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-2.5 py-1 rounded-md border border-sky-300"
+                    class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-2.5 py-1 rounded-md border border-sky-300 inline-flex items-center gap-1"
                   >
-                    ✏️ Corrigir Macroscopia
+                    <PencilSquareIcon class="w-3.5 h-3.5 shrink-0" />
+                    Corrigir Macroscopia
                   </button>
                 </div>
                 <p v-if="frascoEditandoMacroId !== fr.id" class="text-slate-700 whitespace-pre-wrap text-xs bg-slate-50 p-2 rounded border border-slate-100">
@@ -768,9 +811,10 @@
                     <button
                       type="button"
                       @click="salvarCorrecaoMacroNaMicro(fr.id)"
-                      class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs"
+                      class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1"
                     >
-                      💾 Salvar Correção (Registrar no Log)
+                      <CheckCircleIcon class="w-3.5 h-3.5 shrink-0" />
+                      Salvar Correção (Registrar no Log)
                     </button>
                     <button
                       type="button"
@@ -816,8 +860,9 @@
             </div>
             <button
               @click="executarMicroscopia('SALVAR_LAUDO_PREVIO')"
-              class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg transition">
-              💾 Salvar Laudo Prévio (Mantém Aberto para Revisão do Staff)
+              class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg transition inline-flex items-center gap-1.5">
+              <DocumentCheckIcon class="w-4 h-4 shrink-0" />
+              Salvar Laudo Prévio (Mantém Aberto para Revisão do Staff)
             </button>
           </div>
 
@@ -834,13 +879,15 @@
               <div class="flex flex-wrap gap-2">
                 <button
                   @click="formMicro.decisao = 'APROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
-                  class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">
-                  👍 Aprovar Laudo Prévio
+                  class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                  <HandThumbUpIcon class="w-3.5 h-3.5 shrink-0" />
+                  Aprovar Laudo Prévio
                 </button>
                 <button
                   @click="formMicro.decisao = 'REPROVADO'; executarMicroscopia('REVISAR_PATOLOGISTA')"
-                  class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg">
-                  👎 Devolver p/ Correção
+                  class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                  <HandThumbDownIcon class="w-3.5 h-3.5 shrink-0" />
+                  Devolver p/ Correção
                 </button>
               </div>
             </div>
@@ -861,8 +908,9 @@
               />
               <button
                 @click="executarMicroscopia('SOLICITAR_COMPLEMENTO')"
-                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 rounded-lg">
-                🔄 Enviar Pedido para o Laboratório Técnico
+                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 rounded-lg inline-flex items-center justify-center gap-1.5">
+                <ArrowPathIcon class="w-4 h-4 shrink-0" />
+                Enviar Pedido para o Laboratório Técnico
               </button>
             </div>
           </div>
@@ -881,36 +929,42 @@
               <div class="flex flex-wrap gap-2">
                 <button
                   @click="tentarAbrirModalLiberacao"
-                  class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg shadow">
-                  ✅ Liberar Laudo Oficial (Exclusivo Staff)
+                  class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg shadow inline-flex items-center gap-1.5">
+                  <CheckCircleIcon class="w-4 h-4 shrink-0" />
+                  Liberar Laudo Oficial (Exclusivo Staff)
                 </button>
                 <button
                   type="button"
                   @click="copiarLaudoParaAGHU"
-                  class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3.5 py-2 rounded-lg shadow">
-                  📋 Copiar Laudo p/ AGHU (Ctrl+V)
+                  class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3.5 py-2 rounded-lg shadow inline-flex items-center gap-1.5">
+                  <ClipboardDocumentListIcon class="w-4 h-4 shrink-0" />
+                  Copiar Laudo p/ AGHU (Ctrl+V)
                 </button>
                 <button
                   type="button"
                   @click="modalLaudoPDFAberto = true"
-                  class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg shadow">
-                  📄 Exportar Laudo Oficial (PDF)
+                  class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg shadow inline-flex items-center gap-1.5">
+                  <PrinterIcon class="w-4 h-4 shrink-0" />
+                  Exportar Laudo Oficial (PDF)
                 </button>
                 <button
                   @click="executarMicroscopia('ARQUIVAR_LAMINAS')"
-                  class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">
-                  🗄️ Arquivar Lâminas
+                  class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg inline-flex items-center gap-1.5">
+                  <ArchiveBoxIcon class="w-4 h-4 shrink-0" />
+                  Arquivar Lâminas
                 </button>
                 <button
                   v-if="exameAtivo.requer_siscan && !exameAtivo.siscan_lancado"
                   @click="executarMicroscopia('REGISTRAR_SISCAN')"
-                  class="bg-pink-700 hover:bg-pink-800 text-white font-bold px-4 py-2 rounded-lg">
-                  🎗️ Confirmar SISCAN
+                  class="bg-pink-700 hover:bg-pink-800 text-white font-bold px-4 py-2 rounded-lg inline-flex items-center gap-1.5">
+                  <ShieldCheckIcon class="w-4 h-4 shrink-0" />
+                  Confirmar SISCAN
                 </button>
                 <button
                   @click="modalCancelarExame = true"
-                  class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3 py-2 rounded-lg">
-                  🚫 Cancelar Exame na Área Executora
+                  class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3 py-2 rounded-lg inline-flex items-center gap-1.5">
+                  <NoSymbolIcon class="w-4 h-4 shrink-0" />
+                  Cancelar Exame na Área Executora
                 </button>
               </div>
             </div>
@@ -973,16 +1027,18 @@
           <button
             type="button"
             @click="copiarLaudoParaAGHU"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg"
+            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-lg inline-flex items-center gap-1.5"
           >
-            📋 Copiar Texto (Colar no AGHU)
+            <ClipboardDocumentListIcon class="w-4 h-4 shrink-0" />
+            Copiar Texto (Colar no AGHU)
           </button>
           <button
             type="button"
             @click="imprimirJanela"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg"
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg inline-flex items-center gap-1.5"
           >
-            🖨️ Salvar em PDF / Imprimir (Anexar no AGHU)
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Salvar em PDF / Imprimir (Anexar no AGHU)
           </button>
           <button
             type="button"
@@ -999,8 +1055,9 @@
     <div v-if="modalRetiradaAberto && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
         <div class="flex justify-between items-center border-b pb-2">
-          <h3 class="text-base font-extrabold text-indigo-900">
-            🔐 Retirada Autenticada & Atribuição ({{ exameAtivo.codigo_sap }})
+          <h3 class="text-base font-extrabold text-indigo-900 flex items-center gap-1.5">
+            <LockClosedIcon class="w-5 h-5 text-indigo-700 shrink-0" />
+            Retirada Autenticada & Atribuição ({{ exameAtivo.codigo_sap }})
           </h3>
           <button @click="modalRetiradaAberto = false" class="text-lg font-bold text-slate-400">✕</button>
         </div>
@@ -1038,8 +1095,9 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <button @click="modalRetiradaAberto = false" class="px-4 py-2 bg-slate-200 rounded-lg font-semibold">Cancelar</button>
-          <button @click="confirmarRetiradaAtribuicao" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold">
-            ✅ Autenticar Retirada e Atribuir
+          <button @click="confirmarRetiradaAtribuicao" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold inline-flex items-center gap-1.5">
+            <CheckCircleIcon class="w-4 h-4 shrink-0" />
+            Autenticar Retirada e Atribuir
           </button>
         </div>
       </div>
@@ -1081,7 +1139,10 @@
     <!-- MODAL DE CONFIRMAÇÃO EXPLÍCITA DE LIBERAÇÃO PELO STAFF (RNF009 + Reunião 2 págs. 10-11) -->
     <div v-if="modalConfirmarLiberacao && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-        <h3 class="text-base font-extrabold text-emerald-900">⚠️ Confirmação de Liberação pelo Staff</h3>
+        <h3 class="text-base font-extrabold text-emerald-900 flex items-center gap-1.5">
+          <ExclamationTriangleIcon class="w-5 h-5 text-emerald-700 shrink-0" />
+          Confirmação de Liberação pelo Staff
+        </h3>
         <p class="text-slate-700 leading-relaxed">
           Você confirma, como <strong>Médico Patologista (Staff: {{ operadorLogado }})</strong>, a revisão e liberação oficial do exame <strong>{{ exameAtivo.codigo_sap }}</strong> (Residente associado: <strong>{{ exameAtivo.residente_responsavel || 'N/A' }}</strong>)?
         </p>
@@ -1097,7 +1158,10 @@
     <!-- MODAL DE CANCELAMENTO NA ÁREA EXECUTORA -->
     <div v-if="modalCancelarExame && exameAtivo" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-        <h3 class="text-base font-extrabold text-rose-900">🚫 Cancelar Exame na Área Executora ({{ exameAtivo.codigo_sap }})</h3>
+        <h3 class="text-base font-extrabold text-rose-900 flex items-center gap-1.5">
+          <NoSymbolIcon class="w-5 h-5 text-rose-700 shrink-0" />
+          Cancelar Exame na Área Executora ({{ exameAtivo.codigo_sap }})
+        </h3>
         <p class="text-slate-600">
           Como o exame já ingressou na área executora, o cancelamento encerra o código <strong>{{ exameAtivo.codigo_sap }}</strong> (mantendo o histórico) e exige nova solicitação caso o material seja reenviado.
         </p>
@@ -1120,13 +1184,19 @@
     <div v-if="etiquetaModal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
         <div class="flex justify-between items-center border-b pb-2">
-          <h3 class="text-base font-bold text-slate-800">🖨️ Etiqueta Térmica QR Code — {{ etiquetaModal.titulo }}</h3>
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-1.5">
+            <PrinterIcon class="w-5 h-5 text-slate-700 shrink-0" />
+            Etiqueta Térmica QR Code — {{ etiquetaModal.titulo }}
+          </h3>
           <button @click="etiquetaModal = null" class="text-lg font-bold text-slate-400">✕</button>
         </div>
         <p class="font-mono text-slate-700">QR Code: <strong>{{ etiquetaModal.qr }}</strong></p>
         <pre class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] overflow-x-auto">{{ etiquetaModal.zpl }}</pre>
         <div class="flex justify-end gap-2">
-          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold">🖨️ Imprimir na Zebra/Argox</button>
+          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold inline-flex items-center gap-1.5">
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Imprimir na Zebra/Argox
+          </button>
           <button @click="etiquetaModal = null" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold">Fechar</button>
         </div>
       </div>
@@ -1139,6 +1209,29 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import {
+  ArchiveBoxIcon,
+  ArrowPathIcon,
+  BeakerIcon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
+  CpuChipIcon,
+  CubeIcon,
+  DocumentCheckIcon,
+  ExclamationTriangleIcon,
+  HandThumbDownIcon,
+  HandThumbUpIcon,
+  KeyIcon,
+  LockClosedIcon,
+  MagnifyingGlassIcon,
+  NoSymbolIcon,
+  PencilSquareIcon,
+  PrinterIcon,
+  QrCodeIcon,
+  ScissorsIcon,
+  ShieldCheckIcon,
+  Squares2X2Icon
+} from '@heroicons/vue/24/outline'
 
 const authStore = useAuthStore()
 const abaSetor = ref<'MACRO' | 'PROC' | 'MICRO'>('MACRO')

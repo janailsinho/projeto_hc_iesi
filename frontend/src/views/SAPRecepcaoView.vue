@@ -31,8 +31,9 @@
     </header>
 
     <!-- Alerta RBAC (RF002) -->
-    <div v-if="perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista'" class="p-4 bg-rose-50 border-l-4 border-rose-600 text-rose-900 rounded-lg text-sm shadow-sm">
-      ⚠️ <strong>Controle de Acesso por Perfil (RBAC):</strong> O perfil <strong>{{ perfilAtivo }}</strong> possui acesso somente leitura na Triagem. Altere para <strong>Recepcionista</strong> para registrar recebimentos ou rejeições.
+    <div v-if="perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista'" class="p-4 bg-rose-50 border-l-4 border-rose-600 text-rose-900 rounded-lg text-sm shadow-sm flex items-center gap-2">
+      <ExclamationTriangleIcon class="w-5 h-5 text-rose-700 shrink-0" />
+      <span><strong>Controle de Acesso por Perfil (RBAC):</strong> O perfil <strong>{{ perfilAtivo }}</strong> possui acesso somente leitura na Triagem. Altere para <strong>Recepcionista</strong> para registrar recebimentos ou rejeições.</span>
     </div>
 
     <!-- Abas de Fluxo da Recepção -->
@@ -40,20 +41,23 @@
       <button
         @click="abaAtiva = 'HC'"
         :class="abaAtiva === 'HC' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🏥 Peça Interna HC-UFPE (Importação AGHU / Bipador)
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <BuildingOffice2Icon class="w-4 h-4 shrink-0" />
+        Peça Interna HC-UFPE (Importação AGHU / Bipador)
       </button>
       <button
         @click="abaAtiva = 'SUS'"
         :class="abaAtiva === 'SUS' ? 'bg-emerald-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🚑 Peça Externa SUS / Prefeituras (Cadastro CNS/CPF)
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <TruckIcon class="w-4 h-4 shrink-0" />
+        Peça Externa SUS / Prefeituras (Cadastro CNS/CPF)
       </button>
       <button
         @click="abaAtiva = 'REJEICOES'; carregarRejeicoes()"
         :class="abaAtiva === 'REJEICOES' ? 'bg-rose-700 text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        📋 Relação de Amostras Rejeitadas / Devolvidas ({{ listaRejeicoes.filter(r => !r.superada).length }})
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <ClipboardDocumentListIcon class="w-4 h-4 shrink-0" />
+        Relação de Amostras Rejeitadas / Devolvidas ({{ listaRejeicoes.filter(r => !r.superada).length }})
       </button>
     </div>
 
@@ -79,13 +83,14 @@
           />
           <button
             @click="consultarSolicitacaoCSV"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm shadow transition">
-            🔍 Consultar no AGHU
+            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm shadow transition inline-flex items-center justify-center gap-1.5">
+            <MagnifyingGlassIcon class="w-4 h-4 shrink-0" />
+            Consultar no AGHU
           </button>
         </div>
 
         <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span>💡 <strong>Casos reais do CSV para testar cenários:</strong></span>
+          <span class="inline-flex items-center gap-1"><InformationCircleIcon class="w-4 h-4 text-blue-600 shrink-0" /> <strong>Casos reais do CSV para testar cenários:</strong></span>
           <button @click="testarCodigo('1479367')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 rounded border border-indigo-300 font-mono font-semibold">
             1479367 (Misto: HP + IHQ na mesma solicitação)
           </button>
@@ -137,8 +142,9 @@
               <div>
                 <span class="text-[11px] uppercase font-bold text-blue-800 block">Total de Amostras na Requisição</span>
                 <span class="text-xs text-slate-600">Tipo: <strong>{{ solicitacaoEncontrada.tipo_peca }}</strong></span>
-                <span v-if="solicitacaoEncontrada.requer_siscan" class="block text-[11px] font-bold text-pink-700 mt-0.5">
-                  🎗️ Caso Monitorado SISCAN (Mama / Colo Uterino)
+                <span v-if="solicitacaoEncontrada.requer_siscan" class="inline-flex items-center gap-1 text-[11px] font-bold text-pink-700 mt-0.5">
+                  <ShieldCheckIcon class="w-3.5 h-3.5 shrink-0" />
+                  Caso Monitorado SISCAN (Mama / Colo Uterino)
                 </span>
               </div>
               <span class="text-3xl font-extrabold text-blue-900">{{ solicitacaoEncontrada.total_amostras }}</span>
@@ -146,7 +152,10 @@
 
             <!-- Histórico de Rejeições anteriores desta solicitação -->
             <div v-if="solicitacaoEncontrada.rejeicoes_historico && solicitacaoEncontrada.rejeicoes_historico.length" class="p-3 bg-rose-50 border border-rose-200 rounded-xl">
-              <span class="font-bold text-rose-900 block mb-1">⚠️ Histórico de Rejeições desta Solicitação:</span>
+              <span class="font-bold text-rose-900 flex items-center gap-1 mb-1">
+                <ExclamationTriangleIcon class="w-4 h-4 text-rose-700 shrink-0" />
+                Histórico de Rejeições desta Solicitação:
+              </span>
               <div v-for="r in solicitacaoEncontrada.rejeicoes_historico" :key="r.id" class="text-[11px] text-rose-800 border-t border-rose-200 pt-1 mt-1">
                 <strong>{{ r.motivo_padrao }}</strong> ({{ r.data_rejeicao }}) —
                 <span class="font-semibold">{{ r.superada ? 'Superada ✓' : 'Aguardando correção' }}</span>
@@ -160,8 +169,9 @@
           <div>
             <!-- Alerta de Solicitação Mista (Ex: HP + IHQ ou CO + HP na mesma solicitação — Reunião págs. 34-40) -->
             <div v-if="solicitacaoEncontrada.multiplos_tipos_exame" class="mb-4 p-4 bg-indigo-50 border-l-4 border-indigo-600 rounded-lg text-xs text-indigo-950">
-              <p class="font-bold text-sm mb-2">
-                🔀 Solicitação com Múltiplos Tipos de Exame Detectados (Recepção Individualizada por Exame):
+              <p class="font-bold text-sm mb-2 flex items-center gap-1.5">
+                <ArrowPathIcon class="w-4 h-4 text-indigo-700 shrink-0" />
+                Solicitação com Múltiplos Tipos de Exame Detectados (Recepção Individualizada por Exame):
               </p>
               <p class="mb-2">
                 Esta requisição possui exames distintos (ex: Histopatológico + Imuno-histoquímica). Você pode receber apenas um tipo agora (o outro ficará como <em>Aguardando Recebimento</em>, sem constar em atraso) ou receber cada código separadamente:
@@ -203,8 +213,9 @@
                 <button
                   @click="abrirRejeicaoFaltaAmostra"
                   type="button"
-                  class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold px-3 py-1.5 rounded-lg border border-rose-300 transition">
-                  🚫 Registrar Não Conformidade / Rejeitar
+                  class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold px-3 py-1.5 rounded-lg border border-rose-300 transition inline-flex items-center gap-1.5">
+                  <NoSymbolIcon class="w-4 h-4 shrink-0" />
+                  Registrar Não Conformidade / Rejeitar
                 </button>
               </div>
             </div>
@@ -287,8 +298,9 @@
             <div class="pt-1">
               <div class="flex items-center gap-2">
                 <input type="checkbox" id="checkOncoPage" v-model="flagNeoplasia" class="h-4 w-4 text-purple-600 rounded" />
-                <label for="checkOncoPage" class="font-bold text-purple-900 cursor-pointer">
-                  🎗️ Suspeita Oncológica (Monitorar Lei dos 60 Dias)
+                <label for="checkOncoPage" class="font-bold text-purple-900 cursor-pointer inline-flex items-center gap-1.5">
+                  <ShieldCheckIcon class="w-4 h-4 text-purple-700 shrink-0" />
+                  Suspeita Oncológica (Monitorar Lei dos 60 Dias)
                 </label>
               </div>
             </div>
@@ -297,8 +309,9 @@
               <button
                 @click="confirmarRecebimentoHC"
                 :disabled="(perfilAtivo !== 'Recepcionista' && perfilAtivo !== 'Médico Patologista') || solicitacaoEncontrada.ja_recebida || amostrasMarcadas.length === 0"
-                class="w-full sm:w-auto px-6 py-3 rounded-xl text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700">
-                ✅ Confirmar Recebimento ({{ amostrasMarcadas.length }} amostra[s]) e Gerar Código {{ prefixoFiltroSelecionado || solicitacaoEncontrada.prefixo_sugerido }}
+                class="w-full sm:w-auto px-6 py-3 rounded-xl text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
+                <CheckCircleIcon class="w-5 h-5 shrink-0" />
+                Confirmar Recebimento ({{ amostrasMarcadas.length }} amostra[s]) e Gerar Código {{ prefixoFiltroSelecionado || solicitacaoEncontrada.prefixo_sugerido }}
               </button>
             </div>
           </div>
@@ -380,8 +393,9 @@
 
         <button
           @click="confirmarRecebimentoSUS"
-          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow transition">
-          ✅ Cadastrar Paciente SUS, Receber Amostra e Imprimir Etiqueta
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow transition inline-flex items-center justify-center gap-2">
+          <CheckCircleIcon class="w-5 h-5 shrink-0" />
+          Cadastrar Paciente SUS, Receber Amostra e Imprimir Etiqueta
         </button>
       </div>
     </div>
@@ -416,20 +430,23 @@
         <div class="flex flex-wrap gap-2">
           <button
             @click="modalFichaAberta = true"
-            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            🖨️ Imprimir Ficha de Trabalho (Única da Recepção)
+            class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition inline-flex items-center gap-1.5">
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Imprimir Ficha de Trabalho (Única da Recepção)
           </button>
           <button
             @click="reverterRecebimentoAtual(exameRecemGerado)"
-            class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition"
+            class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition inline-flex items-center gap-1.5"
             title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
-            ↩️ Cancelar Recebimento / Devolver ao Setor
+            <ArrowUturnLeftIcon class="w-4 h-4 shrink-0" />
+            Cancelar Recebimento / Devolver ao Setor
           </button>
           <button
             v-if="exameRecemGerado.etapa_atual === 'Recepção / Triagem'"
             @click="confirmarEnvioParaMacro(exameRecemGerado)"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition">
-            ✅ Confirmar e Enviar para Macroscopia
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition inline-flex items-center gap-1.5">
+            <CheckCircleIcon class="w-4 h-4 shrink-0" />
+            Confirmar e Enviar para Macroscopia
           </button>
           <router-link
             v-else
@@ -442,8 +459,9 @@
 
       <!-- Impressão Individual de Etiqueta por Frasco -->
       <div class="bg-white p-4 rounded-xl border border-emerald-200">
-        <h4 class="text-xs font-bold uppercase text-slate-700 mb-2">
-          🏷️ Etiquetas Térmicas Zebra/Argox por Frasco (Norma Zero: Nome do Paciente + Prontuário/Nasc) — Reimprima individualmente se rasgar/molhar:
+        <h4 class="text-xs font-bold uppercase text-slate-700 mb-2 flex items-center gap-1.5">
+          <TagIcon class="w-4 h-4 text-slate-600 shrink-0" />
+          Etiquetas Térmicas Zebra/Argox por Frasco (Norma Zero: Nome do Paciente + Prontuário/Nasc) — Reimprima individualmente se rasgar/molhar:
         </h4>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           <div
@@ -463,8 +481,9 @@
             </div>
             <button
               @click="etiquetaSelecionadaZPL = etq"
-              class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 rounded text-xs transition">
-              🖨️ Imprimir Somente Etiqueta #{{ etq.numero_amostra }} (ZPL)
+              class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 rounded text-xs transition inline-flex items-center justify-center gap-1.5">
+              <PrinterIcon class="w-3.5 h-3.5 shrink-0" />
+              Imprimir Somente Etiqueta #{{ etq.numero_amostra }} (ZPL)
             </button>
           </div>
         </div>
@@ -518,9 +537,10 @@
               <td class="p-3">
                 <button
                   @click="termoDevolucaoImpresso = rej"
-                  class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-2.5 py-1 rounded text-[11px]"
+                  class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-2.5 py-1 rounded text-[11px] inline-flex items-center gap-1"
                 >
-                  🖨️ Termo Física
+                  <PrinterIcon class="w-3.5 h-3.5 shrink-0" />
+                  Termo Física
                 </button>
               </td>
             </tr>
@@ -536,8 +556,9 @@
     <div v-if="modalRejeicaoAberto && solicitacaoEncontrada" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
         <div class="flex justify-between items-center border-b pb-3">
-          <h3 class="text-base font-extrabold text-rose-800">
-            🚫 Registrar Não Conformidade / Rejeição (#{{ solicitacaoEncontrada.codigo_solicitacao }})
+          <h3 class="text-base font-extrabold text-rose-800 flex items-center gap-1.5">
+            <NoSymbolIcon class="w-5 h-5 text-rose-700 shrink-0" />
+            Registrar Não Conformidade / Rejeição (#{{ solicitacaoEncontrada.codigo_solicitacao }})
           </h3>
           <button @click="modalRejeicaoAberto = false" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
         </div>
@@ -590,7 +611,10 @@
     <div v-if="etiquetaSelecionadaZPL" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
         <div class="flex justify-between items-center border-b pb-2">
-          <h3 class="text-base font-bold text-slate-800">🖨️ Etiqueta Térmica Zebra/Argox (Frasco #{{ etiquetaSelecionadaZPL.numero_amostra }})</h3>
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-1.5">
+            <PrinterIcon class="w-5 h-5 text-slate-700 shrink-0" />
+            Etiqueta Térmica Zebra/Argox (Frasco #{{ etiquetaSelecionadaZPL.numero_amostra }})
+          </h3>
           <button @click="etiquetaSelecionadaZPL = null" class="text-lg font-bold text-slate-400">✕</button>
         </div>
         <div class="p-4 bg-slate-100 rounded-xl border-2 border-dashed border-slate-400 space-y-1">
@@ -605,7 +629,10 @@
           <pre class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] overflow-x-auto">{{ etiquetaSelecionadaZPL.zpl }}</pre>
         </div>
         <div class="flex justify-end gap-2">
-          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold">🖨️ Enviar para Impressora</button>
+          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold inline-flex items-center gap-1.5">
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Enviar para Impressora
+          </button>
           <button @click="etiquetaSelecionadaZPL = null" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg font-semibold">Fechar</button>
         </div>
       </div>
@@ -657,7 +684,10 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold">🖨️ Imprimir Ficha</button>
+          <button @click="imprimirJanela" class="bg-blue-700 text-white px-4 py-2 rounded-lg font-bold inline-flex items-center gap-1.5">
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Imprimir Ficha
+          </button>
           <button @click="modalFichaAberta = false" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg font-semibold">Fechar</button>
         </div>
       </div>
@@ -669,7 +699,10 @@
         <div class="flex justify-between items-center border-b border-rose-200 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-rose-900">
-              📄 TERMO DE NÃO CONFORMIDADE E DEVOLUÇÃO DE AMOSTRA (SAP / HC-UFPE)
+              <span class="flex items-center gap-1.5 font-bold">
+                <DocumentCheckIcon class="w-4 h-4 text-rose-700 shrink-0" />
+                TERMO DE NÃO CONFORMIDADE E DEVOLUÇÃO DE AMOSTRA (SAP / HC-UFPE)
+              </span>
             </h3>
             <p class="text-[11px] text-slate-500">Via impressa para acompanhar o material devolvido pelo contínuo ao setor solicitante</p>
           </div>
@@ -692,7 +725,8 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <button @click="imprimirJanela" class="bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 rounded-lg font-bold">
-            🖨️ Imprimir Termo de Devolução
+            <PrinterIcon class="w-4 h-4 shrink-0" />
+            Imprimir Termo de Devolução
           </button>
           <button @click="termoDevolucaoImpresso = null" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg font-semibold">
             Fechar
@@ -708,6 +742,22 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import {
+  ArrowPathIcon,
+  ArrowUturnLeftIcon,
+  BuildingOffice2Icon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
+  DocumentCheckIcon,
+  ExclamationTriangleIcon,
+  InformationCircleIcon,
+  MagnifyingGlassIcon,
+  NoSymbolIcon,
+  PrinterIcon,
+  ShieldCheckIcon,
+  TagIcon,
+  TruckIcon
+} from '@heroicons/vue/24/outline'
 
 const route = useRoute()
 const authStore = useAuthStore()

@@ -46,7 +46,7 @@
       class="mb-5 bg-rose-600 text-white rounded-xl shadow-lg p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-2 border-rose-300"
     >
       <div class="flex items-center gap-3">
-        <span class="text-2xl animate-pulse">🚨</span>
+        <ExclamationTriangleIcon class="w-7 h-7 text-white shrink-0 animate-pulse" />
         <div>
           <p class="font-extrabold text-sm sm:text-base tracking-wide uppercase">
             ALERTA DE URGÊNCIA — {{ kpis.congelacoes_urgentes }} Exame(s) de Congelação (CO) / Prioridade Máxima na Fila!
@@ -69,15 +69,17 @@
     <div class="bg-white rounded-xl shadow p-3.5 sm:p-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-2">
         <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-          <span>📋</span> Fila de Exames por Etapa do Processo
+          <ClipboardDocumentListIcon class="w-5 h-5 text-blue-800 shrink-0" />
+          Fila de Exames por Etapa do Processo
         </h2>
         <span class="text-xs text-slate-500">
           Códigos SAP: <strong>HP</strong> (Histopatológico) • <strong>IHQ</strong> (Imuno-histoquímica) • <strong>CO</strong> (Congelação - Topo) • <strong>CG / CCV</strong> (Citologia)
         </span>
       </div>
 
-      <div v-if="erroCarga" class="mb-4 p-3 bg-rose-50 border border-rose-300 text-rose-800 rounded-lg text-sm">
-        ⚠️ {{ erroCarga }}
+      <div v-if="erroCarga" class="mb-4 p-3 bg-rose-50 border border-rose-300 text-rose-800 rounded-lg text-sm flex items-center gap-2">
+        <ExclamationTriangleIcon class="w-5 h-5 text-rose-600 shrink-0" />
+        <span>{{ erroCarga }}</span>
       </div>
 
       <!-- Filtros Rápidos e Busca -->
@@ -149,15 +151,17 @@
           </p>
 
           <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-500 border-t border-slate-200 pt-2">
-            <span :class="exame.dias_decorridos >= 15 ? 'text-rose-600 font-bold' : 'font-semibold text-slate-700'">
-              ⏱️ {{ exame.dias_decorridos }}º dia (Meta {{ exame.meta_dias_limite }}d)
+            <span class="inline-flex items-center gap-1" :class="exame.dias_decorridos >= 15 ? 'text-rose-600 font-bold' : 'font-semibold text-slate-700'">
+              <ClockIcon class="w-3.5 h-3.5 shrink-0" />
+              {{ exame.dias_decorridos }}º dia (Meta {{ exame.meta_dias_limite }}d)
             </span>
             <div class="flex gap-1.5">
               <button
                 @click="abrirDetalhes(exame)"
-                class="bg-blue-700 text-white font-semibold px-2.5 py-1 rounded text-[11px]"
+                class="bg-blue-700 text-white font-semibold px-2.5 py-1 rounded text-[11px] inline-flex items-center gap-1"
               >
-                🌳 Árvore
+                <Squares2X2Icon class="w-3.5 h-3.5 shrink-0" />
+                Árvore
               </button>
               <router-link
                 v-if="!exame.recebido_no_sap"
@@ -202,16 +206,18 @@
                   </span>
                   <span
                     v-if="exame.sigla_exame === 'CO' || exame.urgente"
-                    class="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-extrabold uppercase rounded animate-pulse"
+                    class="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-extrabold uppercase rounded animate-pulse inline-flex items-center gap-1"
                   >
-                    🚨 URGENTE
+                    <ExclamationTriangleIcon class="w-3 h-3 shrink-0" />
+                    URGENTE
                   </span>
                 </div>
                 <span class="text-xs text-slate-500 font-medium block">
                   Solicitação: <strong>#{{ exame.codigo_solicitacao }}</strong> ({{ exame.origem_peca || 'HC' }})
                 </span>
-                <span v-if="exame.exame_origem_codigo" class="text-[11px] text-indigo-700 font-semibold block">
-                  🔗 Vinculado a: {{ exame.exame_origem_codigo }}
+                <span v-if="exame.exame_origem_codigo" class="text-[11px] text-indigo-700 font-semibold inline-flex items-center gap-1">
+                  <LinkIcon class="w-3 h-3 shrink-0" />
+                  Vinculado a: {{ exame.exame_origem_codigo }}
                 </span>
               </td>
 
@@ -238,8 +244,9 @@
                 <span class="block text-xs text-slate-600 truncate" :title="exame.descricao_material">
                   <strong>Material:</strong> {{ exame.descricao_material }}
                 </span>
-                <span v-if="exame.recebido_no_sap" class="block text-[11px] text-emerald-700 font-semibold mt-0.5">
-                  🧬 {{ exame.quantidade_cassetes || 0 }} cassete(s) • {{ exame.quantidade_blocos || 0 }} bloco(s) • {{ exame.quantidade_laminas || 0 }} lâmina(s)
+                <span v-if="exame.recebido_no_sap" class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold mt-0.5">
+                  <BeakerIcon class="w-3.5 h-3.5 shrink-0" />
+                  {{ exame.quantidade_cassetes || 0 }} cassete(s) • {{ exame.quantidade_blocos || 0 }} bloco(s) • {{ exame.quantidade_laminas || 0 }} lâmina(s)
                 </span>
               </td>
 
@@ -267,14 +274,17 @@
               </td>
 
               <td class="p-3 text-xs">
-                <div class="font-bold" :class="exame.dias_decorridos >= 15 ? 'text-rose-600' : 'text-slate-800'">
-                  ⏱️ {{ exame.dias_decorridos }}º dia corrido <span class="font-normal text-slate-500">(Meta: {{ exame.meta_dias_limite }}d)</span>
+                <div class="font-bold inline-flex items-center gap-1" :class="exame.dias_decorridos >= 15 ? 'text-rose-600' : 'text-slate-800'">
+                  <ClockIcon class="w-3.5 h-3.5 shrink-0" />
+                  {{ exame.dias_decorridos }}º dia corrido <span class="font-normal text-slate-500">(Meta: {{ exame.meta_dias_limite }}d)</span>
                 </div>
-                <div v-if="exame.suspeita_neoplasia" class="text-purple-700 font-semibold mt-0.5">
-                  🎗️ Onco: {{ exame.dias_decorridos }}º dia <span class="font-normal text-slate-500">(Lei: {{ exame.lei_onco_limite }}d)</span>
+                <div v-if="exame.suspeita_neoplasia" class="text-purple-700 font-semibold mt-0.5 inline-flex items-center gap-1">
+                  <ShieldCheckIcon class="w-3.5 h-3.5 shrink-0" />
+                  Onco: {{ exame.dias_decorridos }}º dia <span class="font-normal text-slate-500">(Lei: {{ exame.lei_onco_limite }}d)</span>
                 </div>
-                <div v-if="exame.alerta_retencao_etapa" class="text-amber-700 font-bold text-[11px] mt-0.5">
-                  ⚠️ Retido além do prazo da etapa
+                <div v-if="exame.alerta_retencao_etapa" class="text-amber-700 font-bold text-[11px] mt-0.5 inline-flex items-center gap-1">
+                  <ExclamationTriangleIcon class="w-3.5 h-3.5 shrink-0" />
+                  Retido além do prazo da etapa
                 </div>
               </td>
 
@@ -282,9 +292,10 @@
                 <div class="flex flex-col gap-1">
                   <button
                     @click="abrirDetalhes(exame)"
-                    class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-semibold px-3 py-1.5 rounded transition"
+                    class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-semibold px-3 py-1.5 rounded transition inline-flex items-center justify-center gap-1"
                   >
-                    🌳 Árvore & Histórico
+                    <Squares2X2Icon class="w-3.5 h-3.5 shrink-0" />
+                    Árvore & Histórico
                   </button>
                   <router-link
                     v-if="!exame.recebido_no_sap"
@@ -358,8 +369,9 @@
 
           <!-- Árvore Hierárquica de Subprodutos (Frasco -> Cassete -> Bloco -> Lâmina) -->
           <div v-if="exameSelecionado.arvore_subprodutos && exameSelecionado.arvore_subprodutos.length">
-            <h4 class="font-bold text-slate-800 text-sm mb-2">
-              🌳 Árvore Hierárquica de Subprodutos (Frasco → Cassete → Bloco → Lâmina)
+            <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+              <Squares2X2Icon class="w-4 h-4 text-blue-800 shrink-0" />
+              Árvore Hierárquica de Subprodutos (Frasco → Cassete → Bloco → Lâmina)
             </h4>
             <div class="space-y-3">
               <div
@@ -368,7 +380,10 @@
                 class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
               >
                 <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-900">
-                  <span>🧪 Frasco #{{ frasco.numero_amostra }} — {{ frasco.descricao_material }} ({{ frasco.qr_code }})</span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <BeakerIcon class="w-4 h-4 text-blue-700 shrink-0" />
+                    Frasco #{{ frasco.numero_amostra }} — {{ frasco.descricao_material }} ({{ frasco.qr_code }})
+                  </span>
                   <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-[11px]">{{ frasco.status_frasco }}</span>
                 </div>
 
@@ -376,7 +391,10 @@
                 <div v-if="frasco.cassetes && frasco.cassetes.length" class="mt-2 pl-4 border-l-2 border-blue-300 space-y-2">
                   <div v-for="cas in frasco.cassetes" :key="cas.qr_code" class="bg-white p-2.5 rounded-lg border border-slate-200">
                     <div class="flex justify-between items-center font-semibold text-indigo-900">
-                      <span>🗂️ Cassete {{ cas.sigla_cassete }}: {{ cas.codigo_cassete }}</span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <ArchiveBoxIcon class="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                        Cassete {{ cas.sigla_cassete }}: {{ cas.codigo_cassete }}
+                      </span>
                       <span class="text-[11px] text-slate-500">{{ cas.status_cassete }}</span>
                     </div>
 
@@ -384,7 +402,10 @@
                     <div v-if="cas.blocos && cas.blocos.length" class="mt-1.5 pl-4 border-l-2 border-indigo-300 space-y-1.5">
                       <div v-for="blk in cas.blocos" :key="blk.qr_code" class="bg-slate-50 p-2 rounded border border-slate-200">
                         <div class="flex justify-between items-center font-semibold text-amber-900">
-                          <span>🧊 Bloco: {{ blk.codigo_bloco }}</span>
+                          <span class="inline-flex items-center gap-1.5">
+                            <CubeIcon class="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                            Bloco: {{ blk.codigo_bloco }}
+                          </span>
                           <span class="text-[11px]">
                             {{ blk.arquivado ? `Arquivado (${blk.local_arquivo})` : blk.realizou_corte ? 'Corte Realizado' : 'Aguardando Corte' }}
                           </span>
@@ -397,7 +418,10 @@
                             :key="lam.qr_code"
                             class="flex flex-wrap justify-between items-center bg-white px-2.5 py-1 rounded border border-slate-200 text-emerald-950"
                           >
-                            <span>🔬 Lâmina: <strong>{{ lam.codigo_lamina }}</strong> ({{ lam.tipo_coloracao }} {{ lam.marcador_ihq || '' }})</span>
+                            <span class="inline-flex items-center gap-1.5">
+                              <DocumentCheckIcon class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                              Lâmina: <strong>{{ lam.codigo_lamina }}</strong> ({{ lam.tipo_coloracao }} {{ lam.marcador_ihq || '' }})
+                            </span>
                             <span class="text-[11px] font-semibold text-emerald-700">{{ lam.status_lamina }}</span>
                           </div>
                         </div>
@@ -411,8 +435,9 @@
 
           <!-- Histórico de Rejeições / Devoluções (Preservado mesmo após superado) -->
           <div v-if="exameSelecionado.rejeicoes_historico && exameSelecionado.rejeicoes_historico.length">
-            <h4 class="font-bold text-rose-800 text-sm mb-2">
-              ⚠️ Histórico de Não Conformidades / Rejeições (Justificativa de SLA)
+            <h4 class="font-bold text-rose-800 text-sm mb-2 flex items-center gap-1.5">
+              <ExclamationTriangleIcon class="w-4 h-4 text-rose-700 shrink-0" />
+              Histórico de Não Conformidades / Rejeições (Justificativa de SLA)
             </h4>
             <div class="space-y-2">
               <div
@@ -431,7 +456,10 @@
 
           <!-- Trilha de Auditoria e Movimentações -->
           <div>
-            <h4 class="font-bold text-slate-700 text-sm mb-2">📜 Trilha de Auditoria e Histórico de Movimentação</h4>
+            <h4 class="font-bold text-slate-700 text-sm mb-2 flex items-center gap-1.5">
+              <ClipboardDocumentListIcon class="w-4 h-4 text-slate-700 shrink-0" />
+              Trilha de Auditoria e Histórico de Movimentação
+            </h4>
             <div class="space-y-2">
               <div v-for="(log, idx) in exameSelecionado.historico" :key="idx" class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded text-xs">
                 <div class="flex justify-between font-semibold text-blue-900 mb-1">
@@ -458,6 +486,18 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '../services/api'
+import {
+  ArchiveBoxIcon,
+  BeakerIcon,
+  ClipboardDocumentListIcon,
+  ClockIcon,
+  CubeIcon,
+  DocumentCheckIcon,
+  ExclamationTriangleIcon,
+  LinkIcon,
+  ShieldCheckIcon,
+  Squares2X2Icon
+} from '@heroicons/vue/24/outline'
 
 const kpis = ref<any>({})
 const exames = ref<any[]>([])

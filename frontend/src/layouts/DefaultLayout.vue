@@ -120,7 +120,8 @@
 
         <div class="flex items-center gap-2 sm:gap-4 shrink-0">
           <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200">
-            🔐 {{ authStore.perfilSap }}
+            <ShieldCheckIcon class="w-4 h-4 text-blue-700 shrink-0" />
+            {{ authStore.perfilSap }}
           </span>
           <div class="relative">
             <button
@@ -216,7 +217,8 @@ import {
   MagnifyingGlassCircleIcon,
   Cog6ToothIcon,
   UserCircleIcon,
-  CubeTransparentIcon
+  CubeTransparentIcon,
+  ShieldCheckIcon
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()

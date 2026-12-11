@@ -17,20 +17,23 @@
       <button
         @click="aba = 'ACERVO'"
         :class="aba === 'ACERVO' ? 'bg-blue-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🔎 Busca e Pesquisa no Acervo Científico
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <MagnifyingGlassIcon class="w-4 h-4 shrink-0" />
+        Busca e Pesquisa no Acervo Científico
       </button>
       <button
         @click="aba = 'RASTREIO'"
         :class="aba === 'RASTREIO' ? 'bg-indigo-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        📡 Visão Unificada por Leitura de QR Code
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <QrCodeIcon class="w-4 h-4 shrink-0" />
+        Visão Unificada por Leitura de QR Code
       </button>
       <button
         @click="aba = 'IMPRESSORAS'; carregarImpressoras()"
         :class="aba === 'IMPRESSORAS' ? 'bg-slate-800 text-white shadow' : 'bg-white text-slate-700 border border-slate-300'"
-        class="px-4 py-2.5 rounded-xl font-bold text-xs transition">
-        🖨️ Configuração de Impressoras Térmicas Zebra/Argox
+        class="px-4 py-2.5 rounded-xl font-bold text-xs transition inline-flex items-center gap-1.5">
+        <PrinterIcon class="w-4 h-4 shrink-0" />
+        Configuração de Impressoras Térmicas Zebra/Argox
       </button>
     </div>
 
@@ -51,8 +54,9 @@
             <button
               type="button"
               @click="exportarCSV"
-              class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow">
-              📥 Exportar Resultados CSV para Pesquisa Científica
+              class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow inline-flex items-center gap-1.5">
+              <ArrowDownTrayIcon class="w-4 h-4 shrink-0" />
+              Exportar Resultados CSV para Pesquisa Científica
             </button>
           </div>
         </div>
@@ -112,8 +116,9 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl shadow">
-            🔍 Pesquisar no Acervo ({{ totalAcervo }} registro[s] encontrado[s])
+          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl shadow inline-flex items-center gap-1.5">
+            <MagnifyingGlassIcon class="w-4 h-4 shrink-0" />
+            Pesquisar no Acervo ({{ totalAcervo }} registro[s] encontrado[s])
           </button>
         </div>
       </form>
@@ -185,8 +190,9 @@
           />
           <button
             @click="consultarRastreio"
-            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-2.5 rounded-lg text-sm shadow">
-            📡 Consultar Status e Árvore Completa
+            class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-2.5 rounded-lg text-sm shadow inline-flex items-center gap-1.5">
+            <QrCodeIcon class="w-4 h-4 shrink-0" />
+            Consultar Status e Árvore Completa
           </button>
         </div>
       </div>
@@ -222,16 +228,29 @@
         </div>
 
         <div>
-          <h3 class="font-bold text-slate-800 text-sm mb-2">🌳 Árvore Hierárquica de Rastreabilidade</h3>
+          <h3 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+            <Squares2X2Icon class="w-4 h-4 text-blue-800 shrink-0" />
+            Árvore Hierárquica de Rastreabilidade
+          </h3>
           <div class="space-y-2">
             <div v-for="f in exameRastreado.arvore_subprodutos" :key="f.qr_code" class="p-3 bg-slate-50 rounded-xl border">
-              <p class="font-bold text-slate-900">🧪 Frasco #{{ f.numero_amostra }} ({{ f.qr_code }}): {{ f.descricao_material }} — [{{ f.status_frasco }}]</p>
+              <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                <BeakerIcon class="w-4 h-4 text-blue-700 shrink-0" />
+                Frasco #{{ f.numero_amostra }} ({{ f.qr_code }}): {{ f.descricao_material }} — [{{ f.status_frasco }}]
+              </p>
               <div v-for="c in f.cassetes" :key="c.qr_code" class="mt-1.5 pl-4 border-l-2 border-blue-400">
-                <p class="font-semibold text-indigo-900">🗂️ Cassete {{ c.codigo_cassete }} — {{ c.status_cassete }}</p>
+                <p class="font-semibold text-indigo-900 flex items-center gap-1.5">
+                  <ArchiveBoxIcon class="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                  Cassete {{ c.codigo_cassete }} — {{ c.status_cassete }}
+                </p>
                 <div v-for="b in c.blocos" :key="b.qr_code" class="pl-4 border-l-2 border-amber-400">
-                  <p class="font-semibold text-amber-900">🧊 Bloco {{ b.codigo_bloco }} {{ b.arquivado ? `(Arquivado: ${b.local_arquivo})` : '' }}</p>
-                  <div v-for="l in b.laminas" :key="l.qr_code" class="pl-4 border-l-2 border-emerald-500 text-emerald-900">
-                    🔬 Lâmina {{ l.codigo_lamina }} ({{ l.tipo_coloracao }}) — {{ l.status_lamina }}
+                  <p class="font-semibold text-amber-900 flex items-center gap-1.5">
+                    <CubeIcon class="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    Bloco {{ b.codigo_bloco }} {{ b.arquivado ? `(Arquivado: ${b.local_arquivo})` : '' }}
+                  </p>
+                  <div v-for="l in b.laminas" :key="l.qr_code" class="pl-4 border-l-2 border-emerald-500 text-emerald-900 flex items-center gap-1.5">
+                    <DocumentCheckIcon class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    Lâmina {{ l.codigo_lamina }} ({{ l.tipo_coloracao }}) — {{ l.status_lamina }}
                   </div>
                 </div>
               </div>
@@ -240,7 +259,10 @@
         </div>
 
         <div>
-          <h3 class="font-bold text-slate-800 text-sm mb-2">📜 Histórico Completo de Movimentação</h3>
+          <h3 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+            <ClipboardDocumentListIcon class="w-4 h-4 text-slate-700 shrink-0" />
+            Histórico Completo de Movimentação
+          </h3>
           <div class="space-y-2">
             <div v-for="(h, i) in exameRastreado.historico" :key="i" class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded">
               <div class="flex justify-between font-bold text-blue-900">
@@ -258,8 +280,9 @@
     <!-- ABA 3: CONFIGURAÇÃO DE IMPRESSORAS TÉRMICAS POR ESTAÇÃO (RF054, RF055)  -->
     <!-- ======================================================================= -->
     <div v-if="aba === 'IMPRESSORAS'" class="space-y-4">
-      <div v-if="msgImpressora" class="p-3 bg-emerald-100 border-l-4 border-emerald-600 text-emerald-900 text-xs font-bold rounded">
-        ✅ {{ msgImpressora }}
+      <div v-if="msgImpressora" class="p-3 bg-emerald-100 border-l-4 border-emerald-600 text-emerald-900 text-xs font-bold rounded flex items-center gap-1.5">
+        <CheckCircleIcon class="w-4 h-4 text-emerald-700 shrink-0" />
+        <span>{{ msgImpressora }}</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -269,7 +292,10 @@
           class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3 text-xs"
         >
           <div class="flex justify-between items-center border-b pb-2">
-            <h3 class="text-base font-extrabold text-blue-900">🖨️ Estação: {{ imp.estacao }}</h3>
+            <h3 class="text-base font-extrabold text-blue-900 flex items-center gap-1.5">
+              <PrinterIcon class="w-5 h-5 text-blue-800 shrink-0" />
+              Estação: {{ imp.estacao }}
+            </h3>
             <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">{{ imp.linguagem }} ({{ imp.dpi }} DPI)</span>
           </div>
 
@@ -312,6 +338,19 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '../services/api'
+import {
+  ArchiveBoxIcon,
+  ArrowDownTrayIcon,
+  BeakerIcon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
+  CubeIcon,
+  DocumentCheckIcon,
+  MagnifyingGlassIcon,
+  PrinterIcon,
+  QrCodeIcon,
+  Squares2X2Icon
+} from '@heroicons/vue/24/outline'
 
 const aba = ref<'ACERVO' | 'RASTREIO' | 'IMPRESSORAS'>('ACERVO')
 const resultadosAcervo = ref<any[]>([])
