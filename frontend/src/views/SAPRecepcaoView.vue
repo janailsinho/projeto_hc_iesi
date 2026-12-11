@@ -481,7 +481,7 @@
             Imprimir Ficha de Trabalho (Única da Recepção)
           </button>
           <button
-            @click="reverterRecebimentoAtual(exameRecemGerado)"
+            @click="abrirModalReversao(exameRecemGerado)"
             class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition inline-flex items-center gap-1.5"
             title="Cancela o recebimento antes da Macroscopia, volta a solicitação para Coletado e emite o Termo de Devolução">
             <ArrowUturnLeftIcon class="w-4 h-4 shrink-0" />
@@ -648,6 +648,58 @@
           </button>
           <button @click="salvarRejeicao" class="px-5 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold">
             Confirmar Rejeição e Devolução
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CANCELAR RECEBIMENTO / DEVOLVER AO SETOR (MOTIVO MANUAL OBRIGATÓRIO) -->
+    <div v-if="modalReversaoAberto && exameParaReverter" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+        <div class="flex justify-between items-center border-b pb-3">
+          <h3 class="text-base font-extrabold text-rose-900 flex items-center gap-1.5">
+            <ArrowUturnLeftIcon class="w-5 h-5 text-rose-700 shrink-0" />
+            Cancelar Recebimento / Devolver ao Setor ({{ exameParaReverter.codigo_sap }})
+          </h3>
+          <button @click="modalReversaoAberto = false" class="text-lg font-bold text-slate-400">✕</button>
+        </div>
+
+        <p class="text-slate-600">
+          Informe manualmente o motivo da devolução para gerar o Termo de Não Conformidade e Devolução.
+        </p>
+
+        <div v-if="erroReversao" class="p-2.5 bg-rose-50 border border-rose-300 text-rose-800 rounded-lg font-semibold">
+          {{ erroReversao }}
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Motivo da Devolução (Obrigatório):</label>
+            <select v-model="formReversao.motivo_padrao" class="w-full border rounded-lg px-3 py-2 bg-white">
+              <option value="" disabled>-- Selecione o motivo da devolução --</option>
+              <option v-for="m in motivosRejeicao" :key="`rev-${m}`" :value="m">{{ m }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">
+              {{ formReversao.motivo_padrao === 'Outros' ? 'Descreva o Motivo Específico (Obrigatório):' : 'Observações Adicionais (Opcional):' }}
+            </label>
+            <textarea
+              v-model="formReversao.detalhe_outros"
+              rows="2"
+              placeholder="Descreva o motivo da devolução do frasco / amostra..."
+              class="w-full border border-slate-300 rounded-lg px-3 py-2"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button @click="modalReversaoAberto = false" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold">
+            Voltar
+          </button>
+          <button @click="reverterRecebimentoAtual(exameParaReverter)" class="px-5 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold">
+            Confirmar Devolução e Emitir Termo
           </button>
         </div>
       </div>
@@ -829,6 +881,13 @@ const cardCodigoGerado = ref<HTMLElement | null>(null)
 const motivosRejeicao = ref<string[]>([])
 const listaRejeicoes = ref<any[]>([])
 const modalRejeicaoAberto = ref(false)
+const modalReversaoAberto = ref(false)
+const exameParaReverter = ref<any>(null)
+const erroReversao = ref('')
+const formReversao = ref({
+  motivo_padrao: '',
+  detalhe_outros: ''
+})
 const etiquetaSelecionadaZPL = ref<any>(null)
 const modalFichaAberta = ref(false)
 const termoDevolucaoImpresso = ref<any>(null)
@@ -1063,16 +1122,39 @@ const salvarRejeicao = async () => {
   }
 }
 
+const abrirModalReversao = (exame: any) => {
+  if (!exame) return
+  exameParaReverter.value = exame
+  erroReversao.value = ''
+  formReversao.value = {
+    motivo_padrao: '',
+    detalhe_outros: ''
+  }
+  modalReversaoAberto.value = true
+}
+
 const reverterRecebimentoAtual = async (exame: any) => {
   if (!exame) return
+  erroReversao.value = ''
   erroRecebimento.value = ''
+  if (!formReversao.value.motivo_padrao) {
+    erroReversao.value = 'Selecione o motivo da devolução antes de confirmar.'
+    return
+  }
+  if (formReversao.value.motivo_padrao === 'Outros' && !formReversao.value.detalhe_outros.trim()) {
+    erroReversao.value = 'Descreva o motivo específico da devolução.'
+    return
+  }
   try {
     const res = await api.post('/api/sap/reverter-recebimento', {
       exame_id: exame.id,
       codigo_sap: exame.codigo_sap,
-      motivo_padrao: 'Falta de descrição do material no frasco ou na requisição',
+      motivo_padrao: formReversao.value.motivo_padrao,
+      detalhe_outros: formReversao.value.detalhe_outros.trim() || undefined,
       operador: 'recepcionista.hc'
     })
+    modalReversaoAberto.value = false
+    exameParaReverter.value = null
     exameRecemGerado.value = null
     termoDevolucaoImpresso.value = res.data.termo_devolucao
     if (inputCodigoSolicitacao.value) {
@@ -1080,7 +1162,7 @@ const reverterRecebimentoAtual = async (exame: any) => {
     }
     await carregarRejeicoes()
   } catch (err: any) {
-    erroRecebimento.value = err.response?.data?.detail || 'Não foi possível reverter o recebimento.'
+    erroReversao.value = err.response?.data?.detail || 'Não foi possível reverter o recebimento.'
   }
 }
 
