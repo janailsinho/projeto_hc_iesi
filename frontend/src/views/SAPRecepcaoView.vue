@@ -365,9 +365,45 @@
               <option value="Lâmina Pronta (Para Revisão/Microscopia)">Lâmina Externa (Para Revisão)</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label class="font-bold text-slate-700 block mb-1">Descrição do Material por Amostra (separe múltiplos frascos por | ):</label>
-            <input v-model="formSUS.descricao_material" type="text" placeholder="Ex: Biópsia de Próstata Base Direita | Biópsia Base Esquerda" class="w-full border rounded-lg px-3 py-2" />
+          <div class="sm:col-span-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-slate-700">
+                Frascos / Amostras Recebidas ({{ formSUS.frascos.length }}):
+              </label>
+              <button
+                type="button"
+                @click="adicionarFrascoSUS"
+                class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg font-bold text-[11px] transition"
+              >
+                + Adicionar Frasco
+              </button>
+            </div>
+            <div class="space-y-2">
+              <div
+                v-for="(_, idx) in formSUS.frascos"
+                :key="`frasco-sus-${idx}`"
+                class="flex items-center gap-2"
+              >
+                <span class="px-2.5 py-2 bg-slate-100 border border-slate-300 rounded-lg font-mono font-bold text-slate-700 shrink-0">
+                  Frasco #{{ idx + 1 }}
+                </span>
+                <input
+                  v-model="formSUS.frascos[idx]"
+                  type="text"
+                  :placeholder="`Descrição do material do Frasco #${idx + 1}...`"
+                  class="w-full border rounded-lg px-3 py-2"
+                />
+                <button
+                  v-if="formSUS.frascos.length > 1"
+                  type="button"
+                  @click="removerFrascoSUS(idx)"
+                  class="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold shrink-0"
+                  title="Remover frasco"
+                >
+                  Remover
+                </button>
+              </div>
+            </div>
           </div>
           <div class="sm:col-span-2">
             <label class="font-bold text-slate-700 block mb-1">Informações Clínicas / Hipótese Diagnóstica:</label>
@@ -786,9 +822,19 @@ const formSUS = ref({
   municipio_origem: 'Secretaria Municipal de Saúde (SUS)',
   prefixo_exame: 'HP',
   estagio_entrada: 'Peça a Fresco / Formol (Para Macroscopia)',
-  descricao_material: '',
+  frascos: [''] as string[],
   informacoes_clinicas: ''
 })
+
+const adicionarFrascoSUS = () => {
+  formSUS.value.frascos.push('')
+}
+
+const removerFrascoSUS = (idx: number) => {
+  if (formSUS.value.frascos.length > 1) {
+    formSUS.value.frascos.splice(idx, 1)
+  }
+}
 
 const consultarSolicitacaoCSV = async () => {
   erroRecebimento.value = ''
@@ -901,11 +947,11 @@ const confirmarRecebimentoSUS = async () => {
   erroRecebimento.value = ''
   exameRecemGerado.value = null
   try {
-    const partes = (formSUS.value.descricao_material || 'Peça Externa SUS')
-      .split('|')
+    const partes = formSUS.value.frascos
       .map(s => s.trim())
       .filter(Boolean)
-    const amostras_sus = partes.map((desc, i) => ({
+    const listaFinal = partes.length > 0 ? partes : ['Peça Externa SUS']
+    const amostras_sus = listaFinal.map((desc, i) => ({
       numero_amostra: String(i + 1),
       descricao_material: desc
     }))
